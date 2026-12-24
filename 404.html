@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opening RoleForge…</title>
+  </head>
+  <body>
+    <p>Opening RoleForge…</p>
+    <script>
+      const appPath = "/Ai-roleplay-bot/";
+      const requestedPath = window.location.pathname + window.location.search + window.location.hash;
+      window.location.replace(appPath + "?p=" + encodeURIComponent(requestedPath));
+    </script>
+  </body>
+</html>

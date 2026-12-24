@@ -1,12 +1,12 @@
 {
   "name": "roleforge",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "RoleForge mobile-first AI roleplay PWA",
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/main.js && node --check src/core/app.js && node --check src/core/config.js && node --check src/core/errors.js && node --check src/core/module-registry.js && node --check src/core/router.js && node --check src/ui/ui-module.js && node --check src/ui/views.js && node --check service-worker.js"
+    "check": "node --check src/main.js && node --check src/core/app.js && node --check src/core/config.js && node --check src/core/errors.js && node --check src/core/module-registry.js && node --check src/core/router.js && node --check src/ui/ui-module.js && node --check src/ui/views.js && node --check service-worker.js && node --check tests/config.test.js && node --check tests/imports.test.js && node --check tests/router.test.js && node --check tests/module-registry.test.js && node --check tests/ui-module.test.js"
   },
   "engines": {
     "node": ">=20"
