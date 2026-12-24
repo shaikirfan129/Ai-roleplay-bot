@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "RoleForge",
+  "short_name": "RoleForge",
+  "description": "An independent AI chat and roleplay platform.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": []
+}
