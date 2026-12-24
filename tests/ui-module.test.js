@@ -76,7 +76,7 @@ test("home is a minimal sphere screen with no dashboard cards", () => {
 
   assert.match(html, /energy-sphere/);
   assert.match(html, /data-action="open-chat"/);
-  assert.doesNotMatch(html, /Recent conversations|Your characters|quick-grid/);
+  assert.doesNotMatch(html, /Recent conversations|Browse library|quick-grid|character-grid/);
 });
 
 test("tapping the sphere opens a normal chat", () => {
