@@ -9,7 +9,7 @@ export function createStorageModule(options = {}) {
     async init({ app }) {
       storage = createLocalStorage(options);
       await storage.initialize();
-      app.storage = storage;
+      app.setStorage(storage);
     },
     get storage() {
       return storage || null;
