@@ -1,6 +1,6 @@
 # RoleForge — Current Development Handoff
 
-**Purpose:** This is a compact checkpoint for resuming work in a new ChatGPT conversation. It records only the current project state and the next task. It intentionally does not include the full future roadmap or unrelated future-module specifications.
+**Purpose:** Compact checkpoint for resuming development in a new ChatGPT conversation. It records verified project state and the next task.
 
 **Repository:** https://github.com/shaikirfan129/Ai-roleplay-bot  
 **Live app:** https://shaikirfan129.github.io/Ai-roleplay-bot/  
@@ -8,105 +8,90 @@
 
 ## Instructions for the next chat
 
-When this file is provided to a new ChatGPT conversation:
-
 1. Read this handoff before proposing or changing code.
-2. Check the live GitHub repository, current PR #9, its latest branch commit, and GitHub Actions. GitHub's current state overrides any stale details in this file.
-3. Continue only the next task described below. Do not restart completed work or begin later modules.
-4. Inspect the actual source files on the active branch before editing.
-5. Preserve the working Module 01 UI and follow the existing modular architecture.
-6. Run the available checks and update this handoff with verified results.
-7. Do not claim browser testing, merge, deployment, or completion unless actually verified.
+2. Check the live repository, GitHub Actions and deployed app; current GitHub state overrides stale details here.
+3. Continue only the next task below. Do not restart completed modules or begin later modules early.
+4. Inspect actual source files before editing.
+5. Preserve the working Module 01 UI and modular architecture.
+6. Do not claim Android-device testing or deployment verification unless actually performed.
+7. Keep this handoff updated with verified results.
 
 ## Project context
 
-RoleForge is a standalone, mobile-first AI chat and roleplay PWA. It is browser-first, built with native HTML, CSS and JavaScript ES modules, with Android packaging planned later. Keep solutions simple, modular, and preferably free/open source.
+RoleForge is a standalone, mobile-first AI chat and roleplay PWA built with native HTML, CSS and JavaScript ES modules. Android packaging is planned later. Keep solutions modular, simple, and preferably free/open source. RoleForge is separate from StoryForge and AURA.
 
-RoleForge is separate from StoryForge and AURA.
+## Completed work to preserve
 
-### Completed work to preserve
+### Module 01 — UI System: COMPLETE
 
-**Module 01 — UI System: COMPLETE**
+- Merged into main in PR #8.
+- Deployed to GitHub Pages and visually checked by the user on Android.
+- Home screen, animated plasma sphere, five navigation destinations, chat and guided roleplay setup UI, character profile drawer, and Visual/Behaviour/Lore CRF plus Images tabs.
+- Some destinations and AI chat remain UI prototypes/placeholders; do not describe their underlying engines as operational.
 
-- Merged into `main` in PR #8.
-- Deployed to GitHub Pages and visually checked by the user on an Android phone.
-- Home screen with animated plasma sphere.
-- Five bottom navigation destinations: Home, Characters, Current Chats, Group Chat, Settings.
-- Chat and guided roleplay setup UI, character profile drawer, and Visual/Behaviour/Lore CRF plus Images tabs.
-- Several destinations and the AI chat are still UI prototypes/placeholders; do not describe their underlying engines as operational.
+### Module 02 — Storage System: IMPLEMENTED AND AUTOMATED ACCEPTANCE PASSED
 
-## Current work — Module 02: Storage System
+**Status:** PR #9 merged into main. IndexedDB foundation and automated acceptance checks passed. Android Chrome device smoke test and post-merge deployment verification remain outstanding; do not claim those were completed.
 
-**Status at this checkpoint:** Storage foundation implemented on a feature branch. PR #9 is open. Its recorded CI run passed, but real-browser persistence acceptance tests have not yet been completed. Module 02 is NOT complete and must not be marked complete yet.
-
-- Branch: `module-02-storage-system`
 - PR: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/9
-- Recorded CI run: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51685612913
-- Feature branch files to inspect: `src/storage/`, `src/core/app.js`, `src/core/config.js`, `package.json`, `service-worker.js`, `tests/storage.test.js`.
+- Squash merge commit: `eb2e684b06c0159ffd9f84a6fbd7addd90e1083f`
+- Feature branch: `module-02-storage-system`
+- Passing CI run: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51687464217
+- CI head SHA: `3b470a143450ffd507f543a02e60c516c5bc69d7`
 
-### Implemented foundation
+#### Implemented
 
-- IndexedDB database: `roleforge-local`, schema version 1.
+- IndexedDB database `roleforge-local`, schema version 1.
 - Object stores: `characters`, `conversations`, `assets`, `settings`, `meta`.
-- Basic record validation and schema versioning for character and conversation records.
-- Asset Blob/file storage with metadata.
-- Settings get/set/list/delete API.
-- Storage module initialized before UI and exposed through `app.storage`.
-- Service-worker cache updated to include storage files.
-- Automated validation and unavailable-IndexedDB tests added.
+- Schema-versioned character and conversation records with validation.
+- Character and conversation save/get/list/delete APIs.
+- Settings get/set/list/delete APIs.
+- Asset Blob/File storage with metadata and related-record references.
+- Storage module initialized before UI and exposed as `app.storage`.
+- Service-worker app-shell cache updated to v7.
+- App version set to 0.4.0.
 
-### Scope limits
+#### Acceptance evidence
 
-- Browser-local persistence only; no cloud sync or backend.
-- UI has not yet been wired to persist characters, chats, or images.
-- Do not store API keys, passwords, tokens, or secrets in this database.
-- Data may be lost if browser/site data is cleared and is not automatically shared across devices.
+The passing GitHub Actions run completed all steps: temporary IndexedDB/Playwright dependency installation, Chromium installation, JavaScript syntax checks and Node test suite.
 
-## The only next task: finish Module 02 verification
+Automated tests cover:
+- Character and conversation CRUD and validation.
+- Settings create/update/list/delete and persistence after closing/reopening IndexedDB.
+- Blob bytes and metadata round-trip and deletion.
+- Clear failure when IndexedDB is unavailable.
+- Real Chromium UI navigation across Home, Characters, Current Chats, Group Chat and Settings, with no page errors.
+- Real Chromium IndexedDB character/conversation/settings/Blob persistence across a page reload.
 
-Work through these steps in order:
+#### Scope limits
 
-1. Inspect the latest PR #9 branch and CI state. Confirm whether the PR head has changed since this handoff was written.
-2. Review the IndexedDB implementation for transaction handling, schema creation/upgrades, error paths, and record validation. Fix issues found.
-3. Test character CRUD: create, read, update, list and delete.
-4. Test conversation CRUD: create, read, update, list and delete.
-5. Test settings persistence across reloads.
-6. Test image/file Blob save and read round-trip, metadata, and deletion.
-7. Verify records survive a real browser page reload.
-8. Verify unavailable/blocked IndexedDB produces a clear error and does not pretend data was saved.
-9. Smoke-test the existing Module 01 screens and navigation in a real browser, preferably Android Chrome.
-10. Run `npm run check` and `npm test`; fix failures.
-11. Update this document and `PROJECT_STATUS.md` with actual results.
-12. Only after acceptance checks pass, merge PR #9, wait for deployment, and smoke-test the deployed app.
-13. Mark Module 02 complete only after those steps are verified.
+- This is browser-local persistence, not cloud sync or a secure secret vault.
+- UI workflows are not yet wired to persist characters, chats or image uploads.
+- Never store API keys, passwords, tokens or other secrets in this database.
+- Data is not automatically shared across devices and may be lost if site data is cleared.
+- CI used headless Chromium; it is not an Android Chrome device test.
 
-### Module 02 acceptance checklist
+## Next task
 
-- [ ] IndexedDB opens and all five stores are present.
-- [ ] Character CRUD passes.
-- [ ] Conversation CRUD passes.
-- [ ] Settings persist after reload.
-- [ ] Asset Blob round-trip and deletion pass.
-- [ ] Invalid records are rejected with clear errors.
-- [ ] Data survives a browser reload.
-- [ ] Unavailable/blocked storage reports an error.
-- [ ] Module 01 UI and navigation still work.
-- [ ] `npm run check` passes.
-- [ ] `npm test` passes.
-- [ ] Android browser smoke test passes.
-- [ ] PR is merged and deployment is verified.
-- [ ] Documentation is updated to reflect verified completion.
+**Module 03 — Backend & API** is the next planned module, but first perform the remaining Module 02 post-merge checks:
+
+1. Verify the GitHub Pages deployment resulting from the merge and smoke-test the deployed app.
+2. Open the deployed app in Android Chrome and verify the existing screens/navigation and basic storage initialization.
+3. Record those results here and in `PROJECT_STATUS.md`.
+4. Do not wire UI workflows to storage unless that work is explicitly scoped to the next module/approved task.
+
+After those checks, begin Module 03 — Backend & API according to the official roadmap. Do not treat planned work as complete.
 
 ## Development rules
 
 - Preserve working code and the Module 01 UI.
-- Keep modules independent with clear interfaces.
+- Keep modules independent with clear, small interfaces.
 - Do not rewrite or remove working code unnecessarily.
 - Test replacements before moving legacy code.
 - Update the service-worker cache version when cached app-shell files change.
 - Never commit secrets or credentials.
-- Use the feature branch and PR workflow; do not merge before checks pass.
-- Keep this handoff focused on the current checkpoint and next task only.
+- Use feature branches and PRs; require acceptance checks before merging.
+- Keep this handoff focused on current state and the next task.
 
 ## Local checks
 
