@@ -2,22 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRouter } from "../src/core/router.js";
 import { createUiModule } from "../src/ui/ui-module.js";
+import { renderHome, renderNavigation } from "../src/ui/views.js";
 
 class FakeElement {
   constructor(dataset = {}, parentElement = null) {
     this.dataset = dataset;
     this.parentElement = parentElement;
+    this.files = [];
+    this.value = "";
   }
-
   closest(selector) {
-    const key = selector === "[data-action]"
-      ? "action"
-      : selector === "[data-route]"
-        ? "route"
-        : selector === "[data-character]"
-          ? "character"
-          : null;
-
+    const key = selector === "[data-action]" ? "action" : selector === "[data-screen]" ? "screen" : null;
     let element = this;
     while (element) {
       if (key && Object.hasOwn(element.dataset, key)) return element;
@@ -25,63 +20,92 @@ class FakeElement {
     }
     return null;
   }
+  matches(selector) { return selector === "[data-character-image]"; }
 }
 
 function setupUi() {
   const listeners = {};
+  const input = { value: "" };
   const root = {
     innerHTML: "",
-    addEventListener(name, callback) {
-      listeners[name] = callback;
-    }
+    dataset: {},
+    addEventListener(name, callback) { listeners[name] = callback; },
+    querySelector(selector) { return selector === "[data-message-input]" ? input : null; },
+    insertAdjacentHTML(position, html) { this.innerHTML += html; }
   };
-
   globalThis.Element = FakeElement;
-  globalThis.document = {
-    querySelector(selector) {
-      return selector === "#app-root" ? root : null;
-    }
-  };
-
+  globalThis.document = { querySelector: (selector) => selector === "#app-root" ? root : null };
   const router = createRouter();
   createUiModule().init({ router });
-  return { root, router, listeners };
+  return { root, router, listeners, input };
 }
 
-test("UI module connects routes and renders the requested page", () => {
-  const { root, router } = setupUi();
-
-  router.navigate("/");
-  assert.match(root.innerHTML, /Welcome back/);
-
-  router.navigate("/characters");
-  assert.match(root.innerHTML, /Browse the demo character catalogue/);
-
-  router.navigate("/profile");
-  assert.match(root.innerHTML, /Maya Rathod/);
-
+function click(listeners, dataset) {
+  listeners.click({ target: new FakeElement(dataset) });
+}
+function submit(listeners, input, value) {
+  input.value = value;
+  listeners.submit({ preventDefault() {} });
+}
+function cleanup() {
   delete globalThis.document;
   delete globalThis.Element;
+}
+
+test("home is minimal and opens a chat from the sphere", () => {
+  const html = renderHome();
+  assert.match(html, /energy-sphere/);
+  assert.match(html, /data-action="open-chat"/);
+  assert.doesNotMatch(html, /Recent conversations|Browse library|quick-grid|character-grid/);
 });
 
-test("roleplay action keeps the chosen character and drawer links navigate", () => {
+test("bottom navigation has the five requested tabs", () => {
+  const html = renderNavigation("home");
+  for (const label of ["Home", "Characters", "Current Chats", "Group Chat", "Settings"]) {
+    assert.match(html, new RegExp(label));
+  }
+  assert.equal((html.match(/class="bottom-tab/g) || []).length, 5);
+});
+
+test("sphere opens a normal chat and bottom tabs navigate", () => {
   const { root, router, listeners } = setupUi();
+  click(listeners, { action: "open-chat" });
+  assert.equal(router.current.path, "/chat");
+  assert.match(root.innerHTML, /New conversation/);
+  assert.match(root.innerHTML, /Current Chats/);
 
-  const roleplayButton = new FakeElement({ action: "start-roleplay", character: "ravi" });
-  const roleplayChild = new FakeElement({}, roleplayButton);
-  listeners.click({ target: roleplayChild });
-
-  assert.equal(router.current.path, "/sessions");
-  assert.match(root.innerHTML, /Selected character:.*Ravi/);
-
-  const backdrop = new FakeElement({ action: "close-drawer" });
-  const drawer = new FakeElement({}, backdrop);
-  const navButton = new FakeElement({ route: "characters" }, drawer);
-  listeners.click({ target: navButton });
-
+  click(listeners, { screen: "characters" });
   assert.equal(router.current.path, "/characters");
-  assert.match(root.innerHTML, /Browse the demo character catalogue/);
+  assert.match(root.innerHTML, /Your character library/);
 
-  delete globalThis.document;
-  delete globalThis.Element;
+  click(listeners, { screen: "groupChat" });
+  assert.equal(router.current.path, "/group-chat");
+  assert.match(root.innerHTML, /multiple characters/);
+
+  click(listeners, { screen: "settings" });
+  assert.equal(router.current.path, "/settings");
+  cleanup();
+});
+
+test("roleplay setup asks for character, scenario, image and confirmation", () => {
+  const { root, listeners, input } = setupUi();
+  click(listeners, { action: "open-chat" });
+  submit(listeners, input, "roleplay");
+  assert.match(root.innerHTML, /Which character should I become/);
+  submit(listeners, input, "Catwoman");
+  assert.match(root.innerHTML, /What scenario should we play/);
+  submit(listeners, input, "A rooftop meeting in Gotham");
+  assert.match(root.innerHTML, /Upload character picture/);
+
+  listeners.change({ target: { matches: () => true, files: [new Blob(["image"], { type: "image/png" })] } });
+  assert.match(root.innerHTML, /Type OKAY below to continue/i);
+  submit(listeners, input, "okay");
+  assert.match(root.innerHTML, /Catwoman/);
+  assert.match(root.innerHTML, /Character active/);
+  click(listeners, { action: "open-profile" });
+  assert.match(root.innerHTML, /Visual CRF/);
+  assert.match(root.innerHTML, /Behaviour CRF/);
+  assert.match(root.innerHTML, /Lore CRF/);
+  assert.match(root.innerHTML, /Images/);
+  cleanup();
 });

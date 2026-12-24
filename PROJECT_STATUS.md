@@ -1,66 +1,47 @@
 # RoleForge — Project Status
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## Current milestone
 
-**Module 00 — Core App and Module 01 — UI System**
+**Module 01 — Minimal Home and Chat UI**
 
-Status: Foundation and first UI preview implemented. Browser and Android-device acceptance testing is still required.
+Status: First interaction prototype in progress. AI and character research integrations are not connected.
 
-### Implemented foundation
+### Included in this UI prototype
 
-- Browser-native JavaScript ES modules.
-- Central application startup and configuration.
-- Simple module registry and client-side router.
-- GitHub Pages project-path support and deep-link recovery.
-- Startup error display.
-- Service-worker app-shell caching with versioned updates.
-- PWA manifest and application icon.
-- Syntax, import-path, router, module-registry and UI smoke tests.
+- Minimal home screen with one animated, tappable energy sphere.
+- Tap sphere or Start Conversation to open a clean chat screen.
+- Normal-chat conversation layout.
+- Typing "roleplay" starts a guided character and scenario setup.
+- Character image upload and confirmation step.
+- Active-character chat theme preview.
+- Character profile panel with Visual, Behaviour and Lore CRF tabs.
+- Character image gallery for images uploaded in this prototype.
 
-### Implemented UI preview
+### Not connected yet
 
-- Mobile-first Tech Utility visual system.
-- Responsive desktop sidebar and mobile bottom navigation.
-- Secondary navigation drawer.
-- Home dashboard and sample character catalogue.
-- Character search and profile preview.
-- Placeholder pages for sessions, scenes, groups, CRF, memory, model/API and settings.
+- Real Normal Chat Engine or AI provider response.
+- Character search/research from the internet.
+- Real Visual, Behaviour and Lore CRF retrieval or loading.
+- Automatic costume-color extraction from a character's image.
+- AI-generated character images or a persistent received-image gallery.
+- Saved conversations, profiles or uploaded images.
 
-### Not implemented yet
-
-- Persistent character, session or settings data.
-- AI provider requests, normal chat or roleplay execution.
-- Model/provider management and API-key activation.
-- CRF editing and character state/memory systems.
-- Group chat, proactive messaging or image generation.
-- Capacitor Android packaging.
+These integrations must be implemented by their own roadmap modules. The UI must not display demo content as if live character research or AI activation has happened.
 
 ## Verification
 
-Automated checks run in GitHub Actions:
+Run `npm run check` and `npm test` for every change. Also verify the home-to-chat flow, roleplay setup, image selection, activation preview, profile tabs and responsive layout in a browser.
 
-- `npm run check` — JavaScript syntax checks.
-- `npm test` — module, router, import and UI smoke tests.
-- Local import and service-worker asset references are checked for missing files.
+## Official roadmap
 
-Still requires manual verification on desktop and Android Chrome:
-
-- App startup and all navigation controls.
-- Character search and profile-to-session flow.
-- Browser refresh on nested routes.
-- PWA installation and application icon.
-- Offline startup after the first successful visit.
-
-## Official RoleForge roadmap
-
-The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. Planned modules must not be marked complete until their implementation and acceptance checks pass.
+The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. Planned modules are not complete until their implementation and acceptance checks pass.
 
 | Module | Name | Status |
 |---:|---|---|
 | 00 | Core App | Implemented — verification in progress |
-| 01 | UI System | First implementation — verification in progress |
+| 01 | UI System | Minimal home/chat prototype — verification in progress |
 | 02 | Storage System | Planned |
 | 03 | Backend & API | Planned |
 | 04 | Account & API Activation | Planned |
@@ -86,10 +67,8 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 
 ## Development rules
 
-- Keep modules independent and connect them through clear, small interfaces.
-- Prefer straightforward code over unnecessary abstractions.
-- Check every import, path, module connection, syntax check and test after changes.
-- Do not start a dependent module until its required foundation is verified.
-- Preserve working code. Move or remove legacy code only after its replacement is implemented and tested.
-- Keep RoleForge independent from StoryForge and AURA, except for the planned AURA connector in Module 22.
+- Keep modules independent with clear, small interfaces.
+- Prefer simple code and avoid unnecessary abstractions.
+- Check imports, paths, module connections, syntax and tests after changes.
+- Preserve working code and verify replacements before removing legacy code.
 - Never commit API keys, tokens or production secrets.

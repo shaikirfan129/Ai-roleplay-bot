@@ -1,146 +1,146 @@
-export const characters = [
-  { id: "maya", name: "Maya Rathod", initials: "MR", code: "SURV-CRF-01", role: "Survivor / Companion", tags: ["Main", "Human", "Survivor"], origin: "Mumbai, India", summary: "A resourceful and resilient survivor who stays with Nixon and Ravi through the outbreak." },
-  { id: "ravi", name: "Ravi", initials: "RV", code: "SURV-CRF-02", role: "Survivor", tags: ["Support", "Human"], origin: "Tamil Nadu, India", summary: "A loyal, practical survivor with a guarded sense of humour." },
-  { id: "vihaan", name: "Vihaan Khan", initials: "VK", code: "CE-CRF-01", role: "Protagonist", tags: ["Main", "Human"], origin: "South India", summary: "An ordinary office worker drawn into a dangerous supernatural world." },
-  { id: "leela", name: "Leela Mira", initials: "LM", code: "YASU-CRF-01", role: "Main Character", tags: ["Main", "Human"], origin: "India", summary: "An athletic, confident character with a distinctive personal style." }
-];
-
-const navItems = [
-  ["home", "⌂", "Home"],
-  ["characters", "◎", "Characters"],
-  ["sessions", "▤", "Sessions"],
-  ["scenes", "◫", "Scenes"],
-  ["groups", "♧", "Groups"],
-  ["crf", "◇", "CRF Manager"],
-  ["memory", "◷", "Memory & State"],
-  ["models", "⌘", "Model & API"],
-  ["settings", "⚙", "Settings"]
-];
-
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character]);
 }
 
-export function navMarkup(active) {
-  return navItems.map(([id, icon, label]) => `
-    <button class="nav-link ${active === id ? "active" : ""}" data-route="${id}">
-      <span aria-hidden="true">${icon}</span><span>${label}</span>
-    </button>
-  `).join("");
-}
-
-function characterCard(character) {
+export function renderHome() {
   return `
-    <button class="character-card" data-character="${escapeHtml(character.id)}">
-      <div class="avatar">${escapeHtml(character.initials)}</div>
-      <strong>${escapeHtml(character.name)}</strong>
-      <span class="tag">${escapeHtml(character.code)}</span>
-      <p class="muted">${escapeHtml(character.role)}</p>
-    </button>
-  `;
-}
-
-function homeView() {
-  return `
-    <div class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">Your roleplay workspace</div>
-        <h2>Welcome back.</h2>
-        <p class="muted">Create characters, build scenes and continue your stories.</p>
-        <button class="button-primary" data-route="characters">Explore characters →</button>
+    <main class="home-screen">
+      <div class="home-brand"><span class="brand-mark">R</span><span>RoleForge</span></div>
+      <button class="energy-sphere" data-action="open-chat" aria-label="Open a new chat">
+        <span class="sphere-core"></span>
+        <span class="sphere-plasma plasma-one"></span>
+        <span class="sphere-plasma plasma-two"></span>
+        <span class="sphere-plasma plasma-three"></span>
+        <span class="sphere-ring sphere-ring-one"></span>
+        <span class="sphere-ring sphere-ring-two"></span>
+        <span class="sphere-glow"></span>
+      </button>
+      <div class="home-copy">
+        <h1>Who would you like to talk to?</h1>
+        <p>Your world. Your characters. Your story.</p>
+        <button class="start-chat" data-action="open-chat">Start a new chat <span>↗</span></button>
       </div>
-    </div>
-    <div class="quick-grid">
-      <button class="quick-card" data-action="normal-chat"><span class="quick-icon">▣</span><strong>New Chat</strong><span class="muted">Normal conversation</span></button>
-      <button class="quick-card" data-action="start-roleplay"><span class="quick-icon">◈</span><strong>Start Roleplay</strong><span class="muted">Choose character & scene</span></button>
-      <button class="quick-card" data-route="groups"><span class="quick-icon">♧</span><strong>Group Chat</strong><span class="muted">Multiple characters</span></button>
-      <button class="quick-card" data-route="scenes"><span class="quick-icon">▤</span><strong>Scenes</strong><span class="muted">Manage story settings</span></button>
-    </div>
-    <div class="section-head"><h2>Recent conversations</h2><button class="text-button" data-route="sessions">View all</button></div>
-    <div class="session-list">
-      <div class="session-row"><div class="avatar">MR</div><div class="session-meta"><strong>Maya Rathod — Survival</strong><span>Roleplay · Sample session</span></div><span class="tag">Demo</span></div>
-      <div class="session-row"><div class="avatar">RV</div><div class="session-meta"><strong>Ravi — Safehouse planning</strong><span>Group roleplay · Sample session</span></div><span class="tag">Demo</span></div>
-    </div>
-    <div class="section-head"><h2>Your characters</h2><button class="text-button" data-route="characters">Browse library</button></div>
-    <div class="character-grid">${characters.map(characterCard).join("")}</div>
+      <p class="home-hint">Tap the sphere to begin</p>
+    </main>
   `;
 }
 
-function libraryView() {
-  return `
-    <p class="muted">Browse the demo character catalogue. Character creation and storage arrive in later modules.</p>
-    <div class="panel search-panel">
-      <input aria-label="Search characters" placeholder="Search characters…" data-search>
-    </div>
-    <div class="tabs"><span class="tab active">All</span><span class="tab">Favourites</span><span class="tab">Main</span><span class="tab">Support</span></div>
-    <div class="character-grid" data-character-list>${characters.map(characterCard).join("")}</div>
-  `;
-}
-
-function profileView(id) {
-  const character = characters.find((item) => item.id === id) || characters[0];
+export function renderNavigation(activeScreen) {
+  const tabs = [
+    ["home", "⌂", "Home"],
+    ["characters", "◉", "Characters"],
+    ["currentChats", "▤", "Current Chats"],
+    ["groupChat", "♧", "Group Chat"],
+    ["settings", "⚙", "Settings"]
+  ];
 
   return `
-    <section class="profile-hero">
-      <div class="avatar large">${escapeHtml(character.initials)}</div>
-      <div>
-        <h2>${escapeHtml(character.name)}</h2>
-        <div class="muted">${escapeHtml(character.code)} · ${escapeHtml(character.role)}</div>
-        <div class="tabs">${character.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join(" ")}</div>
-      </div>
-    </section>
-    <div class="tabs"><span class="tab active">Overview</span><span class="tab">Visual CRF</span><span class="tab">Behaviour CRF</span><span class="tab">Lore CRF</span></div>
-    <div class="detail-grid">
-      <section class="panel">
-        <h3>Basic information</h3>
-        <div class="detail-line"><span>Name</span><strong>${escapeHtml(character.name)}</strong></div>
-        <div class="detail-line"><span>Role</span><strong>${escapeHtml(character.role)}</strong></div>
-        <div class="detail-line"><span>Origin</span><strong>${escapeHtml(character.origin)}</strong></div>
-      </section>
-      <section class="panel">
-        <h3>Character synopsis</h3>
-        <p class="muted">${escapeHtml(character.summary)}</p>
-        <span class="tag">Preview data only</span>
-      </section>
-    </div>
-    <p class="muted" style="margin-top:18px">CRF sections are previews. Editing and persistence will arrive in the Character CRF module.</p>
-    <button class="button-primary" data-action="start-roleplay" data-character="${escapeHtml(character.id)}">Start roleplay →</button>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      ${tabs.map(([screen, icon, label]) => `
+        <button class="bottom-tab ${activeScreen === screen ? "active" : ""}" data-screen="${screen}" aria-current="${activeScreen === screen ? "page" : "false"}">
+          <span class="bottom-icon" aria-hidden="true">${icon}</span>
+          <span>${label}</span>
+        </button>
+      `).join("")}
+    </nav>
   `;
 }
 
-function placeholderView(route, selectedCharacter) {
+function renderMessage(message) {
+  if (message.sender === "system") return `<div class="chat-system-message">${escapeHtml(message.text)}</div>`;
+
+  return `
+    <div class="message-row ${message.sender === "user" ? "user-message" : "assistant-message"}">
+      ${message.sender === "assistant" ? '<div class="chat-avatar">R</div>' : ""}
+      <div class="message-bubble">${escapeHtml(message.text)}</div>
+    </div>
+  `;
+}
+
+export function renderChat({ messages, characterName, profileImage, roleplayStep, active }) {
+  const avatar = profileImage
+    ? `<img src="${profileImage}" alt="Character profile">`
+    : "<span>R</span>";
+
+  return `
+    <main class="chat-screen">
+      <header class="chat-header">
+        <button class="chat-back" data-action="home" aria-label="Back to home">←</button>
+        ${active
+          ? `<button class="chat-character" data-action="open-profile">${avatar}<span><strong>${escapeHtml(characterName)}</strong><small>Character active</small></span></button>`
+          : '<div class="chat-title"><strong>RoleForge</strong><small>New conversation</small></div>'}
+        <span class="connection-dot" aria-label="Chat interface"></span>
+      </header>
+      <section class="chat-messages" aria-live="polite">
+        ${messages.map(renderMessage).join("")}
+        ${roleplayStep === "image" ? `
+          <label class="image-upload">
+            <span>＋</span><strong>Upload character picture</strong>
+            <small>Choose an image from your device</small>
+            <input type="file" accept="image/*" data-character-image>
+          </label>
+        ` : ""}
+        ${roleplayStep === "confirm" ? `
+          <div class="image-confirm">
+            <img src="${profileImage}" alt="Selected character profile picture">
+            <span>Profile picture selected</span><small>Type OKAY below to continue.</small>
+          </div>
+        ` : ""}
+      </section>
+      <form class="chat-composer" data-chat-form>
+        <input data-message-input autocomplete="off" placeholder="Message RoleForge…" aria-label="Message RoleForge">
+        <button type="submit" aria-label="Send message">↑</button>
+      </form>
+    </main>
+  `;
+}
+
+export function renderSimplePage(screen) {
   const pages = {
-    sessions: ["Sessions", "Your conversations will appear here when the Conversation Manager is implemented."],
-    scenes: ["Scenes", "Create and organize scene presets in a later module."],
-    groups: ["Groups", "Multi-character roleplay groups will be available in a later module."],
-    crf: ["CRF Manager", "Visual, Behaviour and Lore CRF editing will arrive with the Character CRF Manager."],
-    memory: ["Memory & State", "Inspect character memories, continuity and state in a later module."],
-    models: ["Model & API", "Provider activation and model management are planned for upcoming modules."],
-    settings: ["Settings", "Appearance, privacy and application preferences will be expanded in later modules."]
+    characters: ["Characters", "Your character library will appear here."],
+    currentChats: ["Current Chats", "Your saved and ongoing conversations will appear here."],
+    groupChat: ["Group Chat", "Create and continue conversations with multiple characters here."],
+    settings: ["Settings", "Manage your RoleForge preferences and account here."]
   };
-
-  const [title, description] = pages[route] || ["Not found", "This page does not exist."];
-  const selected = characters.find((item) => item.id === selectedCharacter);
+  const [title, description] = pages[screen] || ["RoleForge", "Your conversation space."];
 
   return `
-    <section class="panel placeholder-panel">
-      <h2>${escapeHtml(title)}</h2>
-      <p class="muted">${escapeHtml(description)}</p>
-      ${route === "sessions" && selected ? `<p class="muted">Selected character: <strong>${escapeHtml(selected.name)}</strong></p>` : ""}
-      <span class="tag">Module placeholder · Not implemented</span>
-    </section>
+    <main class="simple-page">
+      <header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>
+      <section class="simple-page-content"><h1>${title}</h1><p>${description}</p><span class="page-status">Feature module not connected yet</span></section>
+    </main>
   `;
 }
 
-export function renderPage(route, selectedCharacter) {
-  if (route === "home") return homeView();
-  if (route === "characters") return libraryView();
-  if (route === "profile") return profileView(selectedCharacter);
-  return placeholderView(route, selectedCharacter);
+export function renderCharacterPanel({ characterName, profileImage, gallery, activeTab, scenario }) {
+  const tabs = [["visual", "Visual CRF"], ["behaviour", "Behaviour CRF"], ["lore", "Lore CRF"], ["images", "Images"]];
+  let content = "";
+
+  if (activeTab === "visual") {
+    content = `<h3>Visual CRF</h3><p>Appearance reference and visual identity for ${escapeHtml(characterName)}.</p><span class="profile-note">Character research connection pending</span>`;
+  } else if (activeTab === "behaviour") {
+    content = "<h3>Behaviour CRF</h3><p>Personality, speech patterns, habits and behaviour reference.</p><span class=\"profile-note\">Character research connection pending</span>";
+  } else if (activeTab === "lore") {
+    content = `<h3>Lore CRF</h3><p>Character history, relationships, world details and scenario context.</p><p class="profile-scenario">Current scenario: ${escapeHtml(scenario)}</p><span class="profile-note">Character research connection pending</span>`;
+  } else {
+    content = gallery.length
+      ? `<h3>Character images</h3><div class="image-gallery">${gallery.map((image) => `<img src="${image}" alt="Character image">`).join("")}</div>`
+      : "<h3>Character images</h3><p>No character images yet.</p>";
+  }
+
+  return `
+    <div class="profile-backdrop" data-action="close-profile">
+      <aside class="character-panel">
+        <header class="profile-header">
+          ${profileImage ? `<img src="${profileImage}" alt="Character profile">` : '<div class="profile-placeholder">R</div>'}
+          <div><strong>${escapeHtml(characterName)}</strong><small>Character profile</small></div>
+          <button data-action="close-profile" aria-label="Close profile">×</button>
+        </header>
+        <nav class="profile-tabs">${tabs.map(([id, label]) => `<button class="${activeTab === id ? "active" : ""}" data-action="profile-tab" data-tab="${id}">${label}</button>`).join("")}</nav>
+        <section class="profile-content">${content}</section>
+      </aside>
+    </div>
+  `;
 }
