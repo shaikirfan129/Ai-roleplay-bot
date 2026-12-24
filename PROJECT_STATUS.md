@@ -4,35 +4,41 @@ Last updated: 2026-12-25
 
 ## Current milestone
 
-**Module 01 — Minimal Home and Chat UI**
+**Module 01 — UI System**
 
-Status: First interaction prototype in progress. AI and character research integrations are not connected.
+Status: Complete — the approved responsive UI shell and first-interaction prototype are implemented, merged into `main`, and deployed to GitHub Pages.
 
-### Included in this UI prototype
+### Delivered
 
-- Minimal home screen with one animated, tappable energy sphere.
-- Tap sphere or Start Conversation to open a clean chat screen.
-- Normal-chat conversation layout.
-- Typing "roleplay" starts a guided character and scenario setup.
-- Character image upload and confirmation step.
-- Active-character chat theme preview.
-- Character profile panel with Visual, Behaviour and Lore CRF tabs.
-- Character image gallery for images uploaded in this prototype.
+- Minimal home screen with animated, tappable energy sphere.
+- Start a new chat entry point and chat-screen layout.
+- Guided roleplay setup UI for character, scenario, image selection and activation preview.
+- Active-character chat header and profile drawer.
+- Visual CRF, Behaviour CRF, Lore CRF and Images profile tabs.
+- Fixed five-tab bottom navigation: Home, Characters, Current Chats, Group Chat and Settings.
+- Responsive dark navy/cyan visual system.
+- Placeholder screens for feature areas whose engines are scheduled for later modules.
 
-### Not connected yet
+### Module 01 scope boundary
 
-- Real Normal Chat Engine or AI provider response.
-- Character search/research from the internet.
-- Real Visual, Behaviour and Lore CRF retrieval or loading.
-- Automatic costume-color extraction from a character's image.
-- AI-generated character images or a persistent received-image gallery.
-- Saved conversations, profiles or uploaded images.
+Module 01 completes the UI system and interaction prototypes. It does not claim that the underlying features are operational. The following remain for their own roadmap modules:
 
-These integrations must be implemented by their own roadmap modules. The UI must not display demo content as if live character research or AI activation has happened.
+- Real Normal Chat Engine or AI provider responses.
+- Persistent character profiles, uploaded images and conversations.
+- Character research and live Visual, Behaviour or Lore CRF retrieval.
+- Automatic costume/color extraction or AI image generation.
+- Functional character-library, group-chat and settings data workflows.
+
+The UI must not present demo content as live research, saved data or an active AI response.
 
 ## Verification
 
-Run `npm run check` and `npm test` for every change. Also verify the home-to-chat flow, roleplay setup, image selection, activation preview, profile tabs and responsive layout in a browser.
+- GitHub Actions CI passed for the Module 01 feature branch before merge (syntax checks and automated tests).
+- Module 01 was merged into `main` in PR #8.
+- The deployed GitHub Pages app was opened on an Android phone; the screenshots confirm the home screen and all five navigation destinations render at mobile width.
+- The screenshots verify the visible UI and navigation pages. They do not verify AI responses, persistent storage, or the later feature modules.
+
+Run `npm run check` and `npm test` for every subsequent change. Recheck the home-to-chat flow, roleplay setup, image selection, activation preview, profile tabs and responsive layout when modifying the UI.
 
 ## Official roadmap
 
@@ -41,7 +47,7 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 | Module | Name | Status |
 |---:|---|---|
 | 00 | Core App | Implemented — verification in progress |
-| 01 | UI System | Minimal home/chat prototype — verification in progress |
+| 01 | UI System | Complete — UI implemented, merged, deployed and visually checked on Android |
 | 02 | Storage System | Planned |
 | 03 | Backend & API | Planned |
 | 04 | Account & API Activation | Planned |
