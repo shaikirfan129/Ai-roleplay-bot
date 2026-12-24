@@ -1,0 +1,14 @@
+{
+  "name": "roleforge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RoleForge mobile-first AI roleplay PWA",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/main.js && node --check src/core/app.js && node --check src/core/config.js && node --check src/core/errors.js && node --check src/core/module-registry.js && node --check src/core/router.js && node --check service-worker.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
