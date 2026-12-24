@@ -77,8 +77,7 @@ export function createLocalStorage({ indexedDBRef, databaseName = DATABASE_NAME 
       const transaction = db.transaction(storeName, mode);
       const done = transactionDone(transaction);
       const request = operation(transaction.objectStore(storeName));
-      const result = await requestValue(request);
-      await done;
+      const [result] = await Promise.all([requestValue(request), done]);
       return result;
     });
   }
@@ -112,9 +111,10 @@ export function createLocalStorage({ indexedDBRef, databaseName = DATABASE_NAME 
 
     async saveCharacter(input) {
       const now = new Date().toISOString();
-      const existing = await get(STORES.characters, input?.id);
+      const candidate = validateCharacter({ ...input, createdAt: input?.createdAt || now, updatedAt: now });
+      const existing = await get(STORES.characters, candidate.id);
       const record = validateCharacter({
-        ...input,
+        ...candidate,
         createdAt: input?.createdAt || existing?.createdAt || now,
         updatedAt: now
       });
@@ -127,9 +127,10 @@ export function createLocalStorage({ indexedDBRef, databaseName = DATABASE_NAME 
 
     async saveConversation(input) {
       const now = new Date().toISOString();
-      const existing = await get(STORES.conversations, input?.id);
+      const candidate = validateConversation({ ...input, createdAt: input?.createdAt || now, updatedAt: now });
+      const existing = await get(STORES.conversations, candidate.id);
       const record = validateConversation({
-        ...input,
+        ...candidate,
         createdAt: input?.createdAt || existing?.createdAt || now,
         updatedAt: now
       });
