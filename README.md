@@ -8,11 +8,12 @@ RoleForge is an independent, mobile-first AI chat and roleplay platform. It is b
 - Node.js 20 or newer for syntax checks and tests.
 - No build step or framework is required for the current foundation.
 - Run the app from a local static HTTP server; service workers do not work from ordinary file URLs.
+- Local user data is stored in IndexedDB. Clearing site data or using a different browser/device can remove or separate that data.
 
 ## Run locally
 
 ```sh
-git clone -b test https://github.com/shaikirfan129/Ai-roleplay-bot.git
+git clone -b main https://github.com/shaikirfan129/Ai-roleplay-bot.git
 cd Ai-roleplay-bot
 npm test
 npm run check
@@ -34,12 +35,25 @@ GitHub Actions runs both checks for pull requests and pushes to `main`.
 
 - `src/main.js`: browser entry point and startup error display.
 - `src/core/`: app configuration, startup, errors, module registry and router.
+- `src/storage/`: IndexedDB database, record validation and storage module registration.
 - `src/ui/`: UI module, page rendering and stylesheet.
-- `tests/`: syntax-adjacent, import-link, router, registry and UI smoke tests.
+- `tests/`: syntax-adjacent, import-link, router, registry, UI and storage tests.
 - `service-worker.js`: PWA app-shell caching.
 - `manifest.json`: install metadata and app icon.
 
-Keep modules small and independent. Use clear imports and simple interfaces. Update the service-worker cache version whenever cached app-shell files change.
+## Local storage contract
+
+Module 02 creates the `roleforge-local` IndexedDB database (schema version 1) with stores for:
+
+- `characters`: character profile and CRF data records.
+- `conversations`: conversation metadata and message arrays.
+- `assets`: image/file Blobs and their metadata.
+- `settings`: app preferences.
+- `meta`: storage schema version metadata.
+
+The storage service is available as `app.storage` after app startup. It exposes explicit save/get/list/delete operations for characters, conversations and assets, plus get/set/list/delete operations for settings. Records are schema-versioned and validated before writes.
+
+This is browser-local storage, not cloud sync or a secure credential vault. Do not store API keys or secrets here. The UI has not yet been connected to the storage API; that integration belongs to the relevant feature modules.
 
 ## Roadmap
 
