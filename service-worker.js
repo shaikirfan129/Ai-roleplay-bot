@@ -2,7 +2,7 @@ const CACHE_NAME = "roleforge-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./manifest.json",
+  "./manifest.json",\n  "./404.html",
   "./assets/roleforge-icon.svg",
   "./src/main.js",
   "./src/core/app.js",
