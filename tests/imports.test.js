@@ -33,6 +33,12 @@ test("all local JavaScript imports point to existing files", () => {
   }
 });
 
+test("HTML links to the local stylesheet and app entry point", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  assert.match(html, /rel="stylesheet" href="\.\/src\/ui\/styles\.css"/);
+  assert.match(html, /type="module" src="\.\/src\/main\.js"/);
+});
+
 test("PWA manifest icons and app shell files exist", () => {
   const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
   assert.ok(manifest.icons.length > 0, "PWA manifest must include at least one icon");
@@ -47,4 +53,8 @@ test("PWA manifest icons and app shell files exist", () => {
   for (const file of appShell) {
     assert.ok(existsSync(join(root, file)), `Missing service-worker asset: ${file}`);
   }
+
+  const fallback = readFileSync(join(root, "404.html"), "utf8");
+  assert.match(fallback, /Ai-roleplay-bot/);
+  assert.match(fallback, /encodeURIComponent/);
 });
