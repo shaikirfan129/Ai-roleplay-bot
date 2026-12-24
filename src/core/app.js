@@ -2,6 +2,7 @@ import { loadConfig } from "./config.js";
 import { reportError } from "./errors.js";
 import { createModuleRegistry } from "./module-registry.js";
 import { createRouter } from "./router.js";
+import { createUiModule } from "../ui/ui-module.js";
 
 let appInstance = null;
 
@@ -9,6 +10,7 @@ export function createApp({ config: configOverrides = {} } = {}) {
   const config = loadConfig(configOverrides);
   const modules = createModuleRegistry();
   const router = createRouter({ defaultRoute: config.defaultRoute });
+  modules.register(createUiModule());
   let started = false;
 
   return Object.freeze({
