@@ -11,6 +11,18 @@ test("normalizes paths and resolves registered routes", () => {
   assert.equal(router.resolve("/missing"), null);
 });
 
+test("supports a GitHub Pages project-site base path", () => {
+  const router = createRouter({ basePath: "/Ai-roleplay-bot" });
+  const home = () => {};
+  const characters = () => {};
+  router.register("/", home);
+  router.register("/characters", characters);
+
+  assert.equal(router.resolve("/Ai-roleplay-bot/"), home);
+  assert.equal(router.resolve("/Ai-roleplay-bot"), home);
+  assert.equal(router.resolve("/Ai-roleplay-bot/characters/"), characters);
+});
+
 test("rejects duplicate routes and non-function handlers", () => {
   const router = createRouter();
   router.register("/chat", () => {});
