@@ -137,3 +137,104 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+
+/* Shared five-tab mobile navigation */
+.bottom-nav {
+  position: fixed;
+  z-index: 15;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+  border-top: 1px solid #263b50;
+  background: #071522f5;
+  backdrop-filter: blur(18px);
+}
+.bottom-tab {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 1px;
+  border: 0;
+  background: transparent;
+  color: #91a6ba;
+  font-size: clamp(9px, 2.5vw, 11px);
+  white-space: nowrap;
+}
+.bottom-tab.active { color: var(--accent); }
+.bottom-icon { font-size: 20px; line-height: 1; }
+.home-screen { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.chat-screen { height: 100dvh; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+.chat-composer { flex: 0 0 auto; }
+.chat-messages { min-height: 0; }
+.simple-page {
+  min-height: 100dvh;
+  padding: max(24px, env(safe-area-inset-top)) 22px calc(100px + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 75% 0, #122c43, transparent 48%), var(--bg);
+}
+.simple-page-header { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+.simple-page-content { margin-top: 14vh; }
+.simple-page-content h1 { font-size: 30px; }
+.simple-page-content p { max-width: 420px; color: var(--muted); line-height: 1.6; }
+.page-status { display: inline-block; margin-top: 12px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); font-size: 11px; }
+
+/* Plasma movement inside the energy sphere */
+.energy-sphere { width: min(76vw, 350px); }
+.sphere-core {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 30% 25%, #c8ffff 0, #38c9ff 4%, transparent 22%),
+    radial-gradient(ellipse at 70% 75%, #ff55db 0, transparent 28%),
+    radial-gradient(circle at 45% 42%, #092448 0, #07152b 48%, #020711 72%);
+}
+.sphere-plasma {
+  position: absolute;
+  z-index: 1;
+  inset: 22%;
+  border: 2px solid transparent;
+  border-radius: 46% 54% 58% 42%;
+  filter: blur(1px) drop-shadow(0 0 7px #16cfff);
+  pointer-events: none;
+}
+.plasma-one {
+  border-top-color: #37f4ff;
+  border-left-color: #168dff;
+  transform: rotate(24deg) scaleX(.72);
+  animation: plasma-flow-one 5s linear infinite;
+}
+.plasma-two {
+  border-right-color: #d34dff;
+  border-bottom-color: #24baff;
+  transform: rotate(115deg) scaleX(.8);
+  animation: plasma-flow-two 7s linear infinite;
+}
+.plasma-three {
+  inset: 30% 18%;
+  border-top-color: #ff65d9;
+  border-bottom-color: #36dfff;
+  transform: rotate(-48deg) scaleY(.8);
+  animation: plasma-flow-one 8s linear infinite reverse;
+}
+.sphere-ring-one { border-color: #4deaffaa; }
+.sphere-ring-two { border-color: #c45aff88; }
+@keyframes plasma-flow-one {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes plasma-flow-two {
+  from { rotate: 360deg; }
+  to { rotate: 0deg; }
+}
+@media (min-width: 700px) {
+  .bottom-nav { left: 50%; width: min(100%, 900px); transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sphere-plasma { animation: none; }
+}
