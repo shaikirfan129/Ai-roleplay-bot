@@ -8,8 +8,8 @@ export function createRouter({ defaultRoute = "/" } = {}) {
     }
 
     const url = new URL(path, "https://roleforge.invalid");
-    const normalized = url.pathname.replace(/\\/{2,}/g, "/");
-    return normalized.length > 1 ? normalized.replace(/\\/$/, "") : "/";
+    const normalized = url.pathname.replace(/\/{2,}/g, "/");
+    return normalized.length > 1 ? normalized.replace(/\/$/, "") : "/";
   }
 
   function resolve(pathname) {
