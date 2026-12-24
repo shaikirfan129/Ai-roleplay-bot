@@ -1,7 +1,8 @@
 const DEFAULT_CONFIG = {
   appName: "RoleForge",
-  appVersion: "0.1.0",
+  appVersion: "0.2.1",
   defaultRoute: "/",
+  basePath: "/Ai-roleplay-bot",
   serviceWorkerPath: "./service-worker.js"
 };
 
