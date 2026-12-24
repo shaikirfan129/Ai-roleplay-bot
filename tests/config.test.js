@@ -15,5 +15,5 @@ test("uses the project service-worker path on GitHub Pages", () => {
 });
 
 test("keeps one consistent app version", () => {
-  assert.equal(loadConfig().appVersion, "0.2.2");
+  assert.equal(loadConfig().appVersion, "0.4.0");
 });

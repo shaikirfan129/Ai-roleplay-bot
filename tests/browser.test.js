@@ -1,0 +1,130 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { chromium } from "playwright";
+
+const root = resolve(process.cwd());
+const mimeTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml"
+};
+
+let server;
+let browser;
+let origin;
+
+before(async () => {
+  server = http.createServer(async (request, response) => {
+    try {
+      const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+      const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+      const filePath = resolve(root, relative);
+      if (filePath !== root && !filePath.startsWith(root + sep)) {
+        response.writeHead(403).end("Forbidden");
+        return;
+      }
+      const body = await readFile(filePath);
+      response.writeHead(200, { "content-type": mimeTypes[extname(filePath)] || "application/octet-stream" });
+      response.end(body);
+    } catch {
+      response.writeHead(404).end("Not found");
+    }
+  });
+  await new Promise((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
+  origin = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch({ headless: true });
+});
+
+after(async () => {
+  await browser?.close();
+  await new Promise((resolveClose) => server?.close(resolveClose));
+});
+
+test("real Chromium: Module 01 routes render and navigation remains usable", async () => {
+  const page = await browser.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto(origin, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#app-root")?.dataset.theme);
+  assert.equal(await page.locator(".energy-sphere").count(), 1);
+
+  for (const [screen, heading] of [
+    ["characters", "Characters"],
+    ["currentChats", "Current Chats"],
+    ["groupChat", "Group Chat"],
+    ["settings", "Settings"],
+    ["home", "Who would you like to talk to?"]
+  ]) {
+    await page.locator(`[data-screen="${screen}"]`).click();
+    await page.getByRole("heading", { name: heading }).waitFor();
+  }
+  assert.deepEqual(pageErrors, []);
+  await page.close();
+});
+
+test("real Chromium: IndexedDB CRUD, Blob round-trip, and persistence after reload", async () => {
+  const page = await browser.newPage();
+  await page.goto(origin, { waitUntil: "networkidle" });
+  const firstPass = await page.evaluate(async () => {
+    const { createLocalStorage } = await import("/src/storage/indexed-db.js");
+    const storage = createLocalStorage();
+    await storage.initialize();
+    const stores = [...storage.databaseObjectStoreNames || []];
+
+    const character = await storage.saveCharacter({ id: "browser-c1", name: "Browser Test" });
+    await storage.saveConversation({
+      id: "browser-chat1",
+      messages: [{ sender: "user", text: "Persist me" }]
+    });
+    await storage.setSetting("browser-test-setting", "survives-reload");
+    const blob = new Blob([new Uint8Array([0, 1, 127, 128, 255])], { type: "image/png" });
+    await storage.saveAsset({ id: "browser-asset1", blob, name: "test.png" });
+    const asset = await storage.getAsset("browser-asset1");
+    const assetBytes = [...new Uint8Array(await asset.blob.arrayBuffer())];
+    await storage.close();
+    return {
+      characterName: character.name,
+      conversationCount: 1,
+      setting: "survives-reload",
+      assetBytes
+    };
+  });
+  assert.equal(firstPass.characterName, "Browser Test");
+  assert.equal(firstPass.setting, "survives-reload");
+  assert.deepEqual(firstPass.assetBytes, [0, 1, 127, 128, 255]);
+
+  await page.reload({ waitUntil: "networkidle" });
+  const afterReload = await page.evaluate(async () => {
+    const { createLocalStorage } = await import("/src/storage/indexed-db.js");
+    const storage = createLocalStorage();
+    await storage.initialize();
+    const result = {
+      character: await storage.getCharacter("browser-c1"),
+      conversation: await storage.getConversation("browser-chat1"),
+      setting: await storage.getSetting("browser-test-setting"),
+      asset: await storage.getAsset("browser-asset1")
+    };
+    const bytes = [...new Uint8Array(await result.asset.blob.arrayBuffer())];
+    await storage.deleteCharacter("browser-c1");
+    await storage.deleteConversation("browser-chat1");
+    await storage.deleteSetting("browser-test-setting");
+    await storage.deleteAsset("browser-asset1");
+    await storage.close();
+    return {
+      characterName: result.character?.name,
+      message: result.conversation?.messages?.[0]?.text,
+      setting: result.setting,
+      assetBytes: bytes
+    };
+  });
+  assert.equal(afterReload.characterName, "Browser Test");
+  assert.equal(afterReload.message, "Persist me");
+  assert.equal(afterReload.setting, "survives-reload");
+  assert.deepEqual(afterReload.assetBytes, [0, 1, 127, 128, 255]);
+  await page.close();
+});

@@ -2,21 +2,27 @@ import { loadConfig } from "./config.js";
 import { reportError } from "./errors.js";
 import { createModuleRegistry } from "./module-registry.js";
 import { createRouter } from "./router.js";
+import { createStorageModule } from "../storage/storage-module.js";
 import { createUiModule } from "../ui/ui-module.js";
 
 let appInstance = null;
 
-export function createApp({ config: configOverrides = {} } = {}) {
+export function createApp({ config: configOverrides = {}, storage: storageOptions = {} } = {}) {
   const config = loadConfig(configOverrides);
   const modules = createModuleRegistry();
   const router = createRouter({ defaultRoute: config.defaultRoute, basePath: config.basePath });
+  let storageService = null;
+
+  modules.register(createStorageModule(storageOptions));
   modules.register(createUiModule());
   let started = false;
 
-  return Object.freeze({
+  const app = {
     config,
     modules,
     router,
+    get storage() { return storageService; },
+    setStorage(service) { storageService = service; },
     get started() { return started; },
     async start() {
       if (started) return this;
@@ -25,7 +31,9 @@ export function createApp({ config: configOverrides = {} } = {}) {
       started = true;
       return this;
     }
-  });
+  };
+
+  return Object.freeze(app);
 }
 
 export async function startApp(options = {}) {

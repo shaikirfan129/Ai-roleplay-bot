@@ -2,21 +2,15 @@
 
 Last updated: 2026-12-25
 
-For the complete restart instructions, technical decisions, active work checkpoint, acceptance criteria and roadmap, see [DEVELOPMENT_HANDOFF.md](./DEVELOPMENT_HANDOFF.md).
-
 ## Current milestone
 
 **Module 02 — Storage System**
 
-Status: In progress — implementation is on branch `module-02-storage-system`, PR #9 is open, and its recorded GitHub Actions CI run passed. Real-browser IndexedDB persistence and Android smoke tests remain pending. Do not mark this module complete or merge it until its acceptance checklist passes.
-
-- Active branch: `module-02-storage-system`
-- Pull request: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/9
-- CI run: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51685612913
+Status: In progress — IndexedDB foundation and storage service implemented on the feature branch. Automated verification and browser integration checks are pending.
 
 ### Module 01 — UI System
 
-Status: Complete — implemented, merged in PR #8, deployed to GitHub Pages and visually checked by the user on Android.
+Status: Complete — the approved responsive UI shell and first-interaction prototype are implemented, merged into `main`, and deployed to GitHub Pages.
 
 Delivered:
 - Minimal home screen with animated, tappable energy sphere.
@@ -26,32 +20,36 @@ Delivered:
 - Visual CRF, Behaviour CRF, Lore CRF and Images profile tabs.
 - Fixed five-tab bottom navigation: Home, Characters, Current Chats, Group Chat and Settings.
 - Responsive dark navy/cyan visual system.
+- Placeholder screens for feature areas whose engines are scheduled for later modules.
 
-Module 01 completes the UI system and interaction prototypes. It does not claim the AI engines, persistent data, research retrieval, group-chat workflows or settings workflows are operational.
+Module 01 completes the UI system and interaction prototypes. It does not claim that the underlying features are operational. AI responses, persistent character profiles, uploaded images and conversations, character research/CRF retrieval, and functional data workflows remain future module work.
 
-### Module 02 — Storage System
+## Module 02 — Storage System
 
-Implemented on the feature branch:
-- Versioned IndexedDB database `roleforge-local`, schema version 1.
-- Stores for characters, conversations, assets, settings and metadata.
-- Validated character and conversation records.
-- Blob/file asset persistence and metadata.
-- Settings persistence API.
-- Storage service registered before UI and exposed through `app.storage`.
-- Service-worker cache includes storage modules.
+### Implemented on the current feature branch
 
-Scope boundaries:
-- Browser-local storage only; no cloud sync or backend.
-- UI workflows are not yet wired to save character/chat/image data.
-- Never store API keys, tokens, passwords or secrets in this storage layer.
+- Versioned IndexedDB database: `roleforge-local`, schema version 1.
+- Object stores for characters, conversations, assets, settings and schema metadata.
+- Schema-versioned character and conversation records with basic validation.
+- Local image/file Blob storage with metadata and optional related-record references.
+- Settings get/set/list/delete operations.
+- Explicit storage service methods for save/get/list/delete operations.
+- Storage module registered before the UI module; initialized service is exposed through `app.storage`.
+- Service-worker cache updated to include storage modules.
 
-Remaining before completion:
-- Test IndexedDB CRUD and schema behavior in a real browser.
-- Verify data survives reloads.
-- Verify image Blob round-trip.
-- Verify unavailable-storage behavior.
-- Recheck Module 01 routes and Android Chrome behavior.
-- Update documentation with actual acceptance results, then merge and deploy.
+### Scope boundaries
+
+- This is local browser storage only; it is not cloud synchronization or a secure secret vault.
+- UI workflows have not yet been wired to persist characters, chats or image uploads.
+- No API keys or credentials may be stored in this database.
+- Cross-device sync, backend APIs and account-level data are outside Module 02.
+
+### Verification still required
+
+- Run `npm run check` and `npm test` in CI.
+- Exercise IndexedDB create/read/update/delete operations in a real browser.
+- Verify data survives reloads and that existing Module 01 routes still render.
+- Verify asset Blob round-tripping and storage behavior when IndexedDB is unavailable.
 
 ## Official roadmap
 
@@ -59,9 +57,9 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 
 | Module | Name | Status |
 |---:|---|---|
-| 00 | Core App | Implemented — verification state should be rechecked |
-| 01 | UI System | Complete — merged, deployed and visually checked on Android |
-| 02 | Storage System | In progress — PR #9 open; CI passed; browser acceptance pending |
+| 00 | Core App | Implemented — verification in progress |
+| 01 | UI System | Complete — UI implemented, merged, deployed and visually checked on Android |
+| 02 | Storage System | In progress — IndexedDB foundation implemented; verification pending |
 | 03 | Backend & API | Planned |
 | 04 | Account & API Activation | Planned |
 | 05 | Model Manager | Planned |
@@ -91,4 +89,3 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 - Check imports, paths, module connections, syntax and tests after changes.
 - Preserve working code and verify replacements before removing legacy code.
 - Never commit API keys, tokens or production secrets.
-- Update `DEVELOPMENT_HANDOFF.md`, this file and `CHANGELOG.md` when progress changes.
