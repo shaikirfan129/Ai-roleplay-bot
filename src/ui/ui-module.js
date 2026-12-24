@@ -97,21 +97,31 @@ export function createUiModule() {
     if (actionButton) {
       const action = actionButton.dataset.action;
 
-      if (action === "start-roleplay") {
-        selectedCharacter = actionButton.dataset.character || selectedCharacter;
+      if (action === "close-drawer") {
+        if (target === actionButton) {
+          drawerOpen = false;
+          render();
+          return;
+        }
+      } else if (action === "start-roleplay") {
+        const characterId = actionButton.dataset.character;
+        if (characters.some((character) => character.id === characterId)) {
+          selectedCharacter = characterId;
+        }
         drawerOpen = false;
         go("sessions");
+        return;
       } else if (action === "normal-chat") {
         drawerOpen = false;
         go("sessions");
+        return;
       } else if (action === "drawer" || action === "create") {
         drawerOpen = true;
         render();
-      } else if (action === "close-drawer" && target === actionButton) {
-        drawerOpen = false;
-        render();
+        return;
+      } else {
+        return;
       }
-      return;
     }
 
     const routeButton = target.closest("[data-route]");
