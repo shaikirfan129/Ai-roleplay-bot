@@ -98,7 +98,7 @@ test("roleplay setup asks for character, scenario, image and confirmation", () =
   assert.match(root.innerHTML, /Upload character picture/);
 
   listeners.change({ target: { matches: () => true, files: [new Blob(["image"], { type: "image/png" })] } });
-  assert.match(root.innerHTML, /type OKAY below to continue/);
+  assert.match(root.innerHTML, /Type OKAY below to continue/i);
   submit(listeners, input, "okay");
   assert.match(root.innerHTML, /Catwoman/);
   assert.match(root.innerHTML, /Character active/);
