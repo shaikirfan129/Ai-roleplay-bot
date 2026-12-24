@@ -1,4 +1,11 @@
-# Changelog
+## 0.4.0 — Module 02 storage foundation
+
+- Added a versioned IndexedDB database and stores for characters, conversations, assets, settings and schema metadata.
+- Added validated, schema-versioned character and conversation records.
+- Added local asset Blob storage and settings persistence APIs.
+- Registered the storage service during app startup and exposed it as `app.storage`.
+- Added storage validation and unavailable-browser-storage tests.
+- Bumped the service-worker shell cache to v7.
 
 ## 0.2.2 — Maintenance and connection cleanup
 
