@@ -14,9 +14,14 @@ function getBasePath() {
 }
 
 export function loadConfig(overrides = {}) {
+  const basePath = overrides.basePath ?? getBasePath();
+
   return Object.freeze({
     ...DEFAULT_CONFIG,
-    basePath: getBasePath(),
+    basePath,
+    serviceWorkerPath: basePath
+      ? `${basePath}/service-worker.js`
+      : DEFAULT_CONFIG.serviceWorkerPath,
     ...overrides
   });
 }
