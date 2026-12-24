@@ -1,5 +1,8 @@
 ## 0.4.0 — Module 02 storage foundation
 
+- Merged PR #9 as `eb2e684b06c0159ffd9f84a6fbd7addd90e1083f` after all CI checks passed.
+- Added IndexedDB CRUD, Blob round-trip, persistence-after-reload and UI-navigation acceptance coverage in headless Chromium.
+
 - Added a versioned IndexedDB database and stores for characters, conversations, assets, settings and schema metadata.
 - Added validated, schema-versioned character and conversation records.
 - Added local asset Blob storage and settings persistence APIs.
