@@ -35,7 +35,8 @@ export async function startApp(options = {}) {
     appInstance = createApp(options);
     await appInstance.start();
 
-    if ("serviceWorker" in navigator && window.isSecureContext) {
+    if (typeof window !== "undefined" && typeof navigator !== "undefined" &&
+        "serviceWorker" in navigator && window.isSecureContext) {
       navigator.serviceWorker.register(appInstance.config.serviceWorkerPath)
         .catch((error) => reportError(error, { source: "service-worker" }));
     }
