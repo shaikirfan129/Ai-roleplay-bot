@@ -4,12 +4,15 @@ Last updated: 2026-12-25
 
 ## Current milestone
 
-**Module 01 — UI System**
+**Module 02 — Storage System**
+
+Status: In progress — IndexedDB foundation and storage service implemented on the feature branch. Automated verification and browser integration checks are pending.
+
+### Module 01 — UI System
 
 Status: Complete — the approved responsive UI shell and first-interaction prototype are implemented, merged into `main`, and deployed to GitHub Pages.
 
-### Delivered
-
+Delivered:
 - Minimal home screen with animated, tappable energy sphere.
 - Start a new chat entry point and chat-screen layout.
 - Guided roleplay setup UI for character, scenario, image selection and activation preview.
@@ -19,26 +22,34 @@ Status: Complete — the approved responsive UI shell and first-interaction prot
 - Responsive dark navy/cyan visual system.
 - Placeholder screens for feature areas whose engines are scheduled for later modules.
 
-### Module 01 scope boundary
+Module 01 completes the UI system and interaction prototypes. It does not claim that the underlying features are operational. AI responses, persistent character profiles, uploaded images and conversations, character research/CRF retrieval, and functional data workflows remain future module work.
 
-Module 01 completes the UI system and interaction prototypes. It does not claim that the underlying features are operational. The following remain for their own roadmap modules:
+## Module 02 — Storage System
 
-- Real Normal Chat Engine or AI provider responses.
-- Persistent character profiles, uploaded images and conversations.
-- Character research and live Visual, Behaviour or Lore CRF retrieval.
-- Automatic costume/color extraction or AI image generation.
-- Functional character-library, group-chat and settings data workflows.
+### Implemented on the current feature branch
 
-The UI must not present demo content as live research, saved data or an active AI response.
+- Versioned IndexedDB database: `roleforge-local`, schema version 1.
+- Object stores for characters, conversations, assets, settings and schema metadata.
+- Schema-versioned character and conversation records with basic validation.
+- Local image/file Blob storage with metadata and optional related-record references.
+- Settings get/set/list/delete operations.
+- Explicit storage service methods for save/get/list/delete operations.
+- Storage module registered before the UI module; initialized service is exposed through `app.storage`.
+- Service-worker cache updated to include storage modules.
 
-## Verification
+### Scope boundaries
 
-- GitHub Actions CI passed for the Module 01 feature branch before merge (syntax checks and automated tests).
-- Module 01 was merged into `main` in PR #8.
-- The deployed GitHub Pages app was opened on an Android phone; the screenshots confirm the home screen and all five navigation destinations render at mobile width.
-- The screenshots verify the visible UI and navigation pages. They do not verify AI responses, persistent storage, or the later feature modules.
+- This is local browser storage only; it is not cloud synchronization or a secure secret vault.
+- UI workflows have not yet been wired to persist characters, chats or image uploads.
+- No API keys or credentials may be stored in this database.
+- Cross-device sync, backend APIs and account-level data are outside Module 02.
 
-Run `npm run check` and `npm test` for every subsequent change. Recheck the home-to-chat flow, roleplay setup, image selection, activation preview, profile tabs and responsive layout when modifying the UI.
+### Verification still required
+
+- Run `npm run check` and `npm test` in CI.
+- Exercise IndexedDB create/read/update/delete operations in a real browser.
+- Verify data survives reloads and that existing Module 01 routes still render.
+- Verify asset Blob round-tripping and storage behavior when IndexedDB is unavailable.
 
 ## Official roadmap
 
@@ -48,7 +59,7 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 |---:|---|---|
 | 00 | Core App | Implemented — verification in progress |
 | 01 | UI System | Complete — UI implemented, merged, deployed and visually checked on Android |
-| 02 | Storage System | Planned |
+| 02 | Storage System | In progress — IndexedDB foundation implemented; verification pending |
 | 03 | Backend & API | Planned |
 | 04 | Account & API Activation | Planned |
 | 05 | Model Manager | Planned |
