@@ -9,7 +9,7 @@ let appInstance = null;
 export function createApp({ config: configOverrides = {} } = {}) {
   const config = loadConfig(configOverrides);
   const modules = createModuleRegistry();
-  const router = createRouter({ defaultRoute: config.defaultRoute });
+  const router = createRouter({ defaultRoute: config.defaultRoute, basePath: config.basePath });
   modules.register(createUiModule());
   let started = false;
 
@@ -17,9 +17,7 @@ export function createApp({ config: configOverrides = {} } = {}) {
     config,
     modules,
     router,
-    get started() {
-      return started;
-    },
+    get started() { return started; },
     async start() {
       if (started) return this;
       await modules.initializeAll({ config, router, app: this });
@@ -43,9 +41,11 @@ export async function startApp(options = {}) {
         .catch((error) => reportError(error, { source: "service-worker" }));
     }
 
-    window.dispatchEvent(new CustomEvent("roleforge:ready", {
-      detail: { version: appInstance.config.appVersion }
-    }));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("roleforge:ready", {
+        detail: { version: appInstance.config.appVersion }
+      }));
+    }
     return appInstance;
   } catch (error) {
     reportError(error, { source: "startup" });
