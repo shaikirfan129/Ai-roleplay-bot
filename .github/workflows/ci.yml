@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   core-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 20
       - name: Install temporary IndexedDB test dependency
-        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4 playwright@1.55.0
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4 playwright@1.58.2
       - name: Install Chromium for browser acceptance tests
         run: npx playwright install --with-deps chromium
       - name: Check JavaScript syntax
