@@ -1,6 +1,6 @@
 const DEFAULT_CONFIG = {
   appName: "RoleForge",
-  appVersion: "0.2.2",
+  appVersion: "0.4.0",
   defaultRoute: "/",
   serviceWorkerPath: "./service-worker.js"
 };
