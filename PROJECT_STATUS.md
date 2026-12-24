@@ -4,34 +4,41 @@ Last updated: 2026-12-24
 
 ## Current milestone
 
-**Module 00 — Core App**
+**Module 01 — UI System**
 
-Status: Implemented — pending verification.
+Status: In Progress — first implementation milestone.
 
 ### Included in this milestone
 
-- Application configuration and startup.
-- Central module registry with duplicate validation and one-time initialization.
-- Basic route registration, resolution and browser history handling.
-- Central startup and service-worker error reporting.
-- PWA manifest and minimal app-shell service worker.
-- Node built-in tests for module registry and router.
+- Mobile-first Tech Utility visual system using deep navy, cyan and teal.
+- Responsive application shell with desktop sidebar and mobile bottom navigation.
+- Secondary navigation drawer.
+- Home dashboard, sample character library and profile preview.
+- Sessions, scenes, groups, CRF, memory, model and settings placeholder views.
+- Search filtering for sample character cards.
+- Updated app-shell service-worker cache.
+
+### Not included
+
+- Persistent character or session data (Module 02).
+- Real chat, AI provider requests or roleplay execution (Modules 03–09).
+- CRF editing and character research (Modules 11–12).
+- Real portrait assets; current character cards use initials as placeholders.
 
 ### Verification required
 
 - Run `npm test`.
 - Run `npm run check`.
-- Open the app through a local HTTP server and verify startup and service-worker registration.
-- Verify offline app-shell loading after the first successful visit.
-
-Module 00 must not be marked Verified Complete until these checks pass.
+- Verify mobile and desktop navigation in a browser.
+- Verify character search and profile navigation.
+- Verify GitHub Pages deployment and offline shell after first visit.
 
 ## Roadmap
 
 | Module | Name | Status |
 |---:|---|---|
-| 00 | Core App | Implemented — pending verification |
-| 01 | UI System | Planned |
+| 00 | Core App | Implemented — pending full verification |
+| 01 | UI System | In Progress — first implementation milestone |
 | 02 | Storage System | Planned |
 | 03 | Backend & API System | Planned |
 | 04 | Account & API Activation | Planned |
