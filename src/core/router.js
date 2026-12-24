@@ -70,7 +70,8 @@ export function createRouter({ defaultRoute = "/", basePath = "" } = {}) {
       dispatch(window.location.pathname, { replace: true });
     });
 
-    dispatch(window.location.pathname || defaultRoute, { replace: true });
+    const redirectPath = new URLSearchParams(window.location.search).get("p");
+    dispatch(redirectPath || window.location.pathname || defaultRoute, { replace: true });
   }
 
   return Object.freeze({
