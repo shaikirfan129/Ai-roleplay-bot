@@ -1,173 +1,198 @@
-import { characters, navMarkup, renderPage } from "./views.js";
+import { renderHome, renderChat, renderCharacterPanel } from "./views.js";
 
-const routeTitles = {
-  home: "Home",
-  characters: "Characters",
-  profile: "Character Profile",
-  sessions: "Sessions",
-  scenes: "Scenes",
-  groups: "Groups",
-  crf: "CRF Manager",
-  memory: "Memory & State",
-  models: "Model & API",
-  settings: "Account & Settings"
-};
-
-const routePaths = {
-  home: "/",
-  characters: "/characters",
-  sessions: "/sessions",
-  scenes: "/scenes",
-  groups: "/groups",
-  crf: "/crf",
-  memory: "/memory",
-  models: "/models",
-  settings: "/settings",
-  profile: "/profile"
-};
+const HOME_PATH = "/";
+const CHAT_PATH = "/chat";
 
 export function createUiModule() {
   let router;
   let root;
-  let currentRoute = "home";
-  let selectedCharacter = "maya";
-  let drawerOpen = false;
+  let screen = "home";
+  let messages = [];
+  let roleplayStep = "";
+  let characterName = "";
+  let scenario = "";
+  let profileImage = "";
+  let gallery = [];
+  let profileOpen = false;
+  let activeProfileTab = "visual";
+  let activeTheme = "default";
 
-  function go(route) {
-    router.navigate(routePaths[route] || "/");
+  function addMessage(sender, text, extra = {}) {
+    messages.push({ sender, text, ...extra });
+  }
+
+  function openChat() {
+    screen = "chat";
+    if (messages.length === 0) {
+      addMessage("assistant", "Hi. I'm RoleForge. What would you like to talk about?");
+    }
+    router.navigate(CHAT_PATH);
+  }
+
+  function sendMessage(text) {
+    const message = text.trim();
+    if (!message) return;
+
+    addMessage("user", message);
+
+    if (roleplayStep === "character") {
+      characterName = message;
+      roleplayStep = "scenario";
+      addMessage("assistant", `I'll become ${characterName}. What scenario should we play?`);
+      render();
+      return;
+    }
+
+    if (roleplayStep === "scenario") {
+      scenario = message;
+      roleplayStep = "image";
+      addMessage("assistant", "Got it. Upload a picture to use as the character's profile image.");
+      render();
+      return;
+    }
+
+    if (roleplayStep === "confirm" && /^(okay|ok|activate|confirm|yes)$/i.test(message)) {
+      roleplayStep = "active";
+      activeTheme = characterName.toLowerCase().includes("catwoman") ? "catwoman" : "character";
+      addMessage("assistant", `${characterName} is ready. The roleplay profile preview is active for your scenario: ${scenario}`);
+      addMessage("system", "Visual, Behaviour and Lore CRF sections are shown as placeholders until the Character Research and CRF modules are connected.");
+      render();
+      return;
+    }
+
+    if (/^roleplay$/i.test(message) && roleplayStep !== "active") {
+      roleplayStep = "character";
+      addMessage("assistant", "Which character should I become?");
+      render();
+      return;
+    }
+
+    if (roleplayStep === "active") {
+      addMessage("system", "Your message is ready. The AI conversation engine is not connected yet.");
+    } else {
+      addMessage("system", "Your message is ready. Connect the Normal Chat Engine to receive an AI reply.");
+    }
+
+    render();
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const input = root.querySelector("[data-message-input]");
+    if (!input) return;
+
+    const value = input.value;
+    input.value = "";
+    sendMessage(value);
+  }
+
+  function handleImage(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      addMessage("system", "Please choose an image file.");
+      render();
+      return;
+    }
+
+    if (profileImage.startsWith("blob:")) URL.revokeObjectURL(profileImage);
+    profileImage = URL.createObjectURL(file);
+    gallery.push(profileImage);
+    roleplayStep = "confirm";
+    addMessage("assistant", "Profile picture added. Check the image, then type OKAY to activate the character.");
+    render();
   }
 
   function render() {
     if (!root) return;
 
-    const activeRoute = currentRoute === "profile" ? "characters" : currentRoute;
+    root.dataset.theme = activeTheme;
+    root.innerHTML = screen === "home"
+      ? renderHome()
+      : renderChat({
+          messages,
+          characterName,
+          profileImage,
+          roleplayStep,
+          active: roleplayStep === "active"
+        });
 
-    root.innerHTML = `
-      <div class="app-shell">
-        <aside class="sidebar">
-          <div class="brand"><span class="brand-mark">R</span>RoleForge</div>
-          <nav class="nav-list" aria-label="Main navigation">
-            ${navMarkup(activeRoute)}
-          </nav>
-          <div class="sidebar-foot">ROLEFORGE · UI SYSTEM<br>Design preview · Module 01</div>
-        </aside>
-
-        <div class="main-area">
-          <header class="topbar">
-            <div class="topbar-left">
-              <button class="icon-button mobile-menu" data-action="drawer" aria-label="Open navigation">☰</button>
-              <div class="brand"><span class="brand-mark">R</span><span>RoleForge</span></div>
-            </div>
-            <div class="topbar-actions">
-              <span class="muted">Tech Utility Workspace</span>
-            </div>
-          </header>
-
-          <main class="page-content">
-            <div class="eyebrow">AI CHAT & ROLEPLAY PLATFORM</div>
-            <h1 class="page-heading">${routeTitles[currentRoute] || "Home"}</h1>
-            <p class="muted page-description">A workspace for characters, conversations and worlds.</p>
-            <div id="page-view">${renderPage(currentRoute, selectedCharacter)}</div>
-          </main>
-        </div>
-      </div>
-
-      <nav class="bottom-nav" aria-label="Mobile navigation">
-        <button class="${activeRoute === "home" ? "active" : ""}" data-route="home"><span>⌂</span>Home</button>
-        <button class="${activeRoute === "characters" ? "active" : ""}" data-route="characters"><span>◎</span>Characters</button>
-        <button class="create" data-action="create" aria-label="More tools">＋</button>
-        <button class="${activeRoute === "sessions" ? "active" : ""}" data-route="sessions"><span>▤</span>Sessions</button>
-        <button class="${activeRoute === "settings" ? "active" : ""}" data-route="settings"><span>◉</span>Account</button>
-      </nav>
-
-      <div class="drawer-backdrop ${drawerOpen ? "open" : ""}" data-action="close-drawer">
-        <aside class="drawer">
-          <div class="brand"><span class="brand-mark">R</span>RoleForge</div>
-          <nav class="nav-list" aria-label="More navigation">${navMarkup(activeRoute)}</nav>
-        </aside>
-      </div>
-    `;
+    if (profileOpen && roleplayStep === "active") {
+      root.insertAdjacentHTML("beforeend", renderCharacterPanel({
+        characterName,
+        profileImage,
+        gallery,
+        activeTab: activeProfileTab,
+        scenario
+      }));
+    }
   }
 
-  function onClick(event) {
+  function handleClick(event) {
     const target = event.target instanceof Element ? event.target : event.target.parentElement;
     if (!target) return;
 
-    const actionButton = target.closest("[data-action]");
-    if (actionButton) {
-      const action = actionButton.dataset.action;
+    const action = target.closest("[data-action]");
+    if (!action) return;
 
-      if (action === "close-drawer") {
-        if (target === actionButton) {
-          drawerOpen = false;
-          render();
-          return;
-        }
-      } else if (action === "start-roleplay") {
-        const characterId = actionButton.dataset.character;
-        if (characters.some((character) => character.id === characterId)) {
-          selectedCharacter = characterId;
-        }
-        drawerOpen = false;
-        go("sessions");
-        return;
-      } else if (action === "normal-chat") {
-        drawerOpen = false;
-        go("sessions");
-        return;
-      } else if (action === "drawer" || action === "create") {
-        drawerOpen = true;
+    switch (action.dataset.action) {
+      case "open-chat":
+        openChat();
+        break;
+      case "home":
+        screen = "home";
+        profileOpen = false;
+        router.navigate(HOME_PATH);
+        break;
+      case "open-profile":
+        profileOpen = true;
         render();
-        return;
-      } else {
-        return;
-      }
-    }
-
-    const routeButton = target.closest("[data-route]");
-    if (routeButton) {
-      drawerOpen = false;
-      go(routeButton.dataset.route);
-      return;
-    }
-
-    const characterButton = target.closest("[data-character]");
-    if (characterButton) {
-      selectedCharacter = characterButton.dataset.character;
-      go("profile");
+        break;
+      case "close-profile":
+        profileOpen = false;
+        render();
+        break;
+      case "profile-tab":
+        activeProfileTab = action.dataset.tab;
+        render();
+        break;
+      case "back":
+        screen = "home";
+        router.navigate(HOME_PATH);
+        break;
+      default:
+        break;
     }
   }
 
-  function onInput(event) {
-    if (!event.target.matches("[data-search]")) return;
-
-    const query = event.target.value.trim().toLowerCase();
-    root.querySelectorAll("[data-character-list] .character-card").forEach((card) => {
-      card.hidden = !card.textContent.toLowerCase().includes(query);
-    });
+  function handleInput(event) {
+    if (event.target.matches("[data-character-image]")) {
+      handleImage(event);
+    }
   }
 
   return {
     id: "ui-system",
-    version: "0.2.2",
+    version: "0.3.0",
     init({ router: appRouter }) {
       router = appRouter;
       root = document.querySelector("#app-root");
 
-      if (!root) {
-        throw new Error("RoleForge app root was not found.");
-      }
+      if (!root) throw new Error("RoleForge app root was not found.");
 
-      for (const [route, path] of Object.entries(routePaths)) {
-        router.register(path, () => {
-          currentRoute = route;
-          drawerOpen = false;
-          render();
-        });
-      }
+      router.register(HOME_PATH, () => {
+        screen = "home";
+        render();
+      });
+      router.register(CHAT_PATH, () => {
+        screen = "chat";
+        render();
+      });
 
-      root.addEventListener("click", onClick);
-      root.addEventListener("input", onInput);
+      root.addEventListener("click", handleClick);
+      root.addEventListener("submit", handleSubmit);
+      root.addEventListener("change", handleInput);
     }
   };
 }
