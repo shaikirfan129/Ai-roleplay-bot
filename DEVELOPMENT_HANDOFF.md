@@ -1,223 +1,121 @@
-# RoleForge — Development Handoff & Restart Guide
+# RoleForge — Current Development Handoff
 
-Last verified: 2026-12-25 (UTC)
-Repository: https://github.com/shaikirfan129/Ai-roleplay-bot
-Default branch: `main`
+**Purpose:** This is a compact checkpoint for resuming work in a new ChatGPT conversation. It records only the current project state and the next task. It intentionally does not include the full future roadmap or unrelated future-module specifications.
 
-> **Purpose:** This is the durable handoff document for continuing RoleForge work in a fresh ChatGPT conversation. If a new chat receives this repository link, it should read this document first, inspect the live GitHub state, and continue from the recorded checkpoint rather than restarting, guessing, or duplicating work.
+**Repository:** https://github.com/shaikirfan129/Ai-roleplay-bot  
+**Live app:** https://shaikirfan129.github.io/Ai-roleplay-bot/  
+**Last checkpoint:** 2026-12-25
 
-## 1. Start here in a new chat
+## Instructions for the next chat
 
-Give the assistant this repository URL:
+When this file is provided to a new ChatGPT conversation:
 
-`https://github.com/shaikirfan129/Ai-roleplay-bot`
+1. Read this handoff before proposing or changing code.
+2. Check the live GitHub repository, current PR #9, its latest branch commit, and GitHub Actions. GitHub's current state overrides any stale details in this file.
+3. Continue only the next task described below. Do not restart completed work or begin later modules.
+4. Inspect the actual source files on the active branch before editing.
+5. Preserve the working Module 01 UI and follow the existing modular architecture.
+6. Run the available checks and update this handoff with verified results.
+7. Do not claim browser testing, merge, deployment, or completion unless actually verified.
 
-Then ask it to continue RoleForge using `DEVELOPMENT_HANDOFF.md`.
+## Project context
 
-The assistant continuing the project must:
+RoleForge is a standalone, mobile-first AI chat and roleplay PWA. It is browser-first, built with native HTML, CSS and JavaScript ES modules, with Android packaging planned later. Keep solutions simple, modular, and preferably free/open source.
 
-1. Read this file, `PROJECT_STATUS.md`, `README.md`, and the latest `CHANGELOG.md`.
-2. Inspect the current `main` branch, open pull requests, and latest GitHub Actions runs. GitHub state is authoritative if it differs from this snapshot.
-3. For the active module, inspect the actual branch files and compare them with `main` before making changes.
-4. Continue from the first unfinished acceptance criterion. Do not recreate completed modules or overwrite work already in progress.
-5. Preserve the approved Module 01 UI and all working behavior.
-6. Keep work modular, test changes, update this handoff and project status, and use a pull request before merging.
-7. Never mark a module complete merely because code exists. Completion requires tests and the module's acceptance checks to pass.
-8. Never claim a deployment or browser test succeeded unless it was actually checked.
+RoleForge is separate from StoryForge and AURA.
 
-## 2. Project identity and product direction
+### Completed work to preserve
 
-RoleForge is a standalone, mobile-first AI chat and roleplay application.
+**Module 01 — UI System: COMPLETE**
 
-- Initial platform: browser-first Progressive Web App (PWA).
-- Later platform: Android APK using the planned Android integration module.
-- Runtime: browser-native HTML, CSS and JavaScript ES modules.
-- Current architecture: modular JavaScript, no framework/build step required for the current foundation.
-- Development constraint: solo developer and zero-budget preference; favor free/open-source tools and simple solutions.
-- Repository: `shaikirfan129/Ai-roleplay-bot`.
-- Live app: https://shaikirfan129.github.io/Ai-roleplay-bot/
+- Merged into `main` in PR #8.
+- Deployed to GitHub Pages and visually checked by the user on an Android phone.
+- Home screen with animated plasma sphere.
+- Five bottom navigation destinations: Home, Characters, Current Chats, Group Chat, Settings.
+- Chat and guided roleplay setup UI, character profile drawer, and Visual/Behaviour/Lore CRF plus Images tabs.
+- Several destinations and the AI chat are still UI prototypes/placeholders; do not describe their underlying engines as operational.
 
-RoleForge is separate from StoryForge and AURA. Do not conflate their AI characters, roadmaps, or application responsibilities.
+## Current work — Module 02: Storage System
 
-### Product behavior and design direction
+**Status at this checkpoint:** Storage foundation implemented on a feature branch. PR #9 is open. Its recorded CI run passed, but real-browser persistence acceptance tests have not yet been completed. Module 02 is NOT complete and must not be marked complete yet.
 
-- Home screen is intentionally minimal, with the animated plasma sphere as the main entry point.
-- Fixed bottom navigation has five destinations: Home, Characters, Current Chats, Group Chat, Settings.
-- Chat supports a guided roleplay setup prototype: character name, scenario, profile image selection, then an OKAY confirmation.
-- Active roleplay has a character header and profile drawer with Visual CRF, Behaviour CRF, Lore CRF and Images tabs.
-- Character reference information is organized into three CRF sheets: Visual, Behaviour and Lore.
-- AI responses, real CRF research, character persistence and group-chat behavior must only be described as operational after their corresponding modules are implemented.
+- Branch: `module-02-storage-system`
+- PR: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/9
+- Recorded CI run: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51685612913
+- Feature branch files to inspect: `src/storage/`, `src/core/app.js`, `src/core/config.js`, `package.json`, `service-worker.js`, `tests/storage.test.js`.
 
-## 3. Current verified checkpoint
+### Implemented foundation
 
-### Module 00 — Core App
+- IndexedDB database: `roleforge-local`, schema version 1.
+- Object stores: `characters`, `conversations`, `assets`, `settings`, `meta`.
+- Basic record validation and schema versioning for character and conversation records.
+- Asset Blob/file storage with metadata.
+- Settings get/set/list/delete API.
+- Storage module initialized before UI and exposed through `app.storage`.
+- Service-worker cache updated to include storage files.
+- Automated validation and unavailable-IndexedDB tests added.
 
-Foundation exists in `src/core/` with app startup, config, errors, module registry and router. The project status file has historically described its verification as in progress; do not silently upgrade that status without checking its acceptance tests and browser behavior.
+### Scope limits
 
-### Module 01 — UI System
+- Browser-local persistence only; no cloud sync or backend.
+- UI has not yet been wired to persist characters, chats, or images.
+- Do not store API keys, passwords, tokens, or secrets in this database.
+- Data may be lost if browser/site data is cleared and is not automatically shared across devices.
 
-**Status: Complete.**
+## The only next task: finish Module 02 verification
 
-- Implemented and merged to `main` in PR #8.
-- Deployed to GitHub Pages.
-- User opened the deployed app on an Android phone and supplied screenshots showing the home screen and all five navigation destinations.
-- The screenshots verified the visible responsive UI and navigation pages, not the underlying AI, persistent data, or placeholder features.
+Work through these steps in order:
 
-PR #8: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/8
+1. Inspect the latest PR #9 branch and CI state. Confirm whether the PR head has changed since this handoff was written.
+2. Review the IndexedDB implementation for transaction handling, schema creation/upgrades, error paths, and record validation. Fix issues found.
+3. Test character CRUD: create, read, update, list and delete.
+4. Test conversation CRUD: create, read, update, list and delete.
+5. Test settings persistence across reloads.
+6. Test image/file Blob save and read round-trip, metadata, and deletion.
+7. Verify records survive a real browser page reload.
+8. Verify unavailable/blocked IndexedDB produces a clear error and does not pretend data was saved.
+9. Smoke-test the existing Module 01 screens and navigation in a real browser, preferably Android Chrome.
+10. Run `npm run check` and `npm test`; fix failures.
+11. Update this document and `PROJECT_STATUS.md` with actual results.
+12. Only after acceptance checks pass, merge PR #9, wait for deployment, and smoke-test the deployed app.
+13. Mark Module 02 complete only after those steps are verified.
 
-### Module 02 — Storage System
+### Module 02 acceptance checklist
 
-**Status: In progress. The foundation is implemented on a feature branch; PR #9 is open; CI passed. It is not yet merged or complete.**
-
-Active branch: `module-02-storage-system`
-
-Pull request: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/9
-
-Latest recorded PR head at this checkpoint: `9f593b4bda2734685c8252f18b392d44e3d5d81b`
-
-CI run: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51685612913
-
-Recorded CI result: **success** (syntax check and Node test suite). Check the live PR and Actions status before relying on this snapshot.
-
-#### Module 02 implementation already added on the feature branch
-
-- `src/storage/record-validation.js`: schema-versioned character/conversation validation and setting-key validation.
-- `src/storage/indexed-db.js`: IndexedDB database and local storage API.
-- `src/storage/storage-module.js`: storage module registration and initialization.
-- `tests/storage.test.js`: validation and unavailable-IndexedDB tests.
-- `src/core/app.js`: registers storage before UI and exposes the service through `app.storage`.
-- `src/core/config.js`: app version set to 0.4.0.
-- `package.json`: syntax checks include the storage files and tests.
-- `service-worker.js`: shell cache bumped to v7 and includes storage modules.
-- `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`: feature-branch documentation updates.
-
-#### Database design currently implemented
-
-Database: `roleforge-local`  
-IndexedDB version: `1`
-
-Object stores:
-- `characters` — character profile records, including room for Visual/Behaviour/Lore CRF data.
-- `conversations` — conversation metadata and message arrays.
-- `assets` — image/file Blob data and related metadata.
-- `settings` — app preferences.
-- `meta` — schema-version metadata.
-
-The storage API provides explicit save/get/list/delete operations for characters, conversations and assets, and get/set/list/delete operations for settings. The storage module initializes before the UI module and exposes the storage service on the app instance as `app.storage`.
-
-#### Module 02 boundaries
-
-- Storage is browser-local IndexedDB only. It is not cloud sync or a backend.
-- Data is scoped to the browser/origin and may be lost if the user clears site data or uses another browser/device.
-- Do not store API keys, passwords, access tokens or other secrets in this database.
-- The current UI is not yet wired to save characters, chats, or uploaded images through the new storage API.
-- Cross-device sync, account data and remote APIs are out of scope for this module.
-
-#### Remaining Module 02 work
-
-1. Review PR #9 and the current feature branch against `main`; fix any defects before merge.
-2. Add realistic IndexedDB integration tests, preferably with a lightweight test-only IndexedDB implementation if available without adding runtime dependencies.
-3. Verify database upgrade/object-store creation and CRUD operations: create, read, update, list and delete.
-4. Verify character and conversation records survive page reloads.
-5. Verify image Blob save/read round-trip, metadata and deletion.
-6. Verify settings persistence and schema metadata.
-7. Verify the app reports IndexedDB unavailability clearly and does not silently pretend data was saved.
-8. Test in a real browser, especially Android Chrome: open app, reload, inspect storage behavior, and ensure Module 01 routes still work.
-9. Recheck PWA service-worker caching after storage files are added.
-10. Update this handoff, `PROJECT_STATUS.md` and `CHANGELOG.md` with actual test outcomes.
-11. Merge PR #9 only after review and acceptance checks. Deploy and smoke-test the live app after merge.
-12. Mark Module 02 complete only after the above acceptance checks pass.
-
-## 4. Module 02 acceptance checklist
-
-- [ ] IndexedDB database opens and all required stores exist.
-- [ ] Database schema version is recorded and upgrade path is understood.
-- [ ] Character create/read/update/list/delete works.
-- [ ] Conversation create/read/update/list/delete works.
-- [ ] Asset Blob save/read/list/delete works.
-- [ ] Settings set/get/list/delete works.
+- [ ] IndexedDB opens and all five stores are present.
+- [ ] Character CRUD passes.
+- [ ] Conversation CRUD passes.
+- [ ] Settings persist after reload.
+- [ ] Asset Blob round-trip and deletion pass.
 - [ ] Invalid records are rejected with clear errors.
-- [ ] Data survives browser reload.
-- [ ] Unavailable or blocked IndexedDB produces a visible, actionable error.
-- [ ] No API keys or secrets are persisted in this storage layer.
-- [ ] Existing Module 01 UI and navigation still work.
-- [ ] Automated checks pass.
+- [ ] Data survives a browser reload.
+- [ ] Unavailable/blocked storage reports an error.
+- [ ] Module 01 UI and navigation still work.
+- [ ] `npm run check` passes.
+- [ ] `npm test` passes.
 - [ ] Android browser smoke test passes.
-- [ ] PR is merged and deployed app is smoke-tested.
-- [ ] Documentation and roadmap statuses are updated.
+- [ ] PR is merged and deployment is verified.
+- [ ] Documentation is updated to reflect verified completion.
 
-## 5. Official roadmap — Modules 00 to 23
+## Development rules
 
-This is the planned 24-module roadmap. A module marked planned is not implemented merely because it appears here.
+- Preserve working code and the Module 01 UI.
+- Keep modules independent with clear interfaces.
+- Do not rewrite or remove working code unnecessarily.
+- Test replacements before moving legacy code.
+- Update the service-worker cache version when cached app-shell files change.
+- Never commit secrets or credentials.
+- Use the feature branch and PR workflow; do not merge before checks pass.
+- Keep this handoff focused on the current checkpoint and next task only.
 
-| Module | Name | Current recorded status |
-|---:|---|---|
-| 00 | Core App | Implemented; verify acceptance state |
-| 01 | UI System | Complete |
-| 02 | Storage System | In progress — PR #9 open; CI passed; browser acceptance pending |
-| 03 | Backend & API | Planned |
-| 04 | Account & API Activation | Planned |
-| 05 | Model Manager | Planned |
-| 06 | Provider Manager | Planned |
-| 07 | Normal Chat Engine | Planned |
-| 08 | Roleplay Engine | Planned |
-| 09 | Conversation Manager | Planned |
-| 10 | Character Library | Planned |
-| 11 | Character Research Engine | Planned |
-| 12 | Character CRF Manager | Planned |
-| 13 | Scenario Engine | Planned |
-| 14 | Character State Engine | Planned |
-| 15 | Emotion & Relationship Engine | Planned |
-| 16 | Group Chat Engine | Planned |
-| 17 | Universe & Relationship Resolver | Planned |
-| 18 | Social Interaction Engine | Planned |
-| 19 | Memory Manager | Planned |
-| 20 | Proactive Messaging | Planned |
-| 21 | Image Generation Engine | Planned |
-| 22 | AURA Connector | Planned |
-| 23 | Android Integration | Planned |
+## Local checks
 
-Do not reorder or rename roadmap modules without discussing and documenting the reason. Keep the roadmap as the single source of truth.
-
-## 6. Architecture and development rules
-
-- Preserve working app behavior. Do not rewrite the application just to add a module.
-- Build one module at a time with a clear interface and explicit ownership of data.
-- Keep modules small and avoid unnecessary abstractions or dependencies.
-- Keep storage independent from UI rendering and AI provider code.
-- Do not make the UI depend on IndexedDB implementation details; use the storage service API.
-- Do not introduce cloud services or paid dependencies without a clear need and user approval.
-- Do not commit API keys, tokens, passwords, personal credentials or secret configuration.
-- When replacing legacy code, implement and verify the replacement first; move old code only after regression checks.
-- Update service-worker cache version whenever cached app-shell files change.
-- Run `npm run check` and `npm test` after changes.
-- Add tests for every new module's public behavior and error cases.
-- Use a feature branch and pull request for module work. Do not push unreviewed experimental work directly to `main`.
-- Update `PROJECT_STATUS.md`, `CHANGELOG.md` and this handoff whenever the implementation checkpoint changes.
-- Clearly distinguish implemented, tested, merged, deployed and browser-verified states.
-
-## 7. Local development
-
-Requirements: Node.js 20+.
+Node.js 20+ is expected.
 
 ```sh
-git clone https://github.com/shaikirfan129/Ai-roleplay-bot.git
-cd Ai-roleplay-bot
 npm test
 npm run check
 python -m http.server 4173
 ```
 
-Open http://localhost:4173.
-
-Useful commands:
-- `npm test` — run the Node test suite.
-- `npm run check` — syntax-check application and test JavaScript.
-- `git status` — inspect local changes.
-- `git branch -a` — inspect local and remote branches.
-
-Before beginning work, fetch the latest `main` and inspect the active pull request branch. Do not assume the checkpoint above is still current.
-
-## 8. Immediate next action
-
-Resume **Module 02 verification** on branch `module-02-storage-system` and PR #9. Start by reviewing the latest PR head and CI status, then complete the IndexedDB CRUD, Blob persistence, reload and Android browser acceptance checks. Do not start Module 03 until Module 02 is merged, deployed, and marked complete.
+Open http://localhost:4173 for local browser testing.
