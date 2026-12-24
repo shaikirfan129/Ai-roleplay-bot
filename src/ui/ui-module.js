@@ -1,4 +1,3 @@
-import "./styles.css";
 import { navMarkup, renderPage } from "./views.js";
 
 const routeTitles={home:"Home",characters:"Characters",profile:"Character Profile",sessions:"Sessions",scenes:"Scenes",groups:"Groups",crf:"CRF Manager",memory:"Memory & State",models:"Model & API",settings:"Account & Settings"};
