@@ -6,7 +6,7 @@ Last updated: 2026-12-25
 
 **Module 02 — Storage System**
 
-Status: In progress — IndexedDB foundation and storage service implemented on the feature branch. Automated verification and browser integration checks are pending.
+Status: Implemented and merged — PR #9 squash-merged as `eb2e684b06c0159ffd9f84a6fbd7addd90e1083f`. GitHub Actions run [51687464217](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51687464217) passed all checks, including headless Chromium browser acceptance. Android Chrome device smoke test and post-merge GitHub Pages deployment verification remain pending.
 
 ### Module 01 — UI System
 
@@ -26,7 +26,7 @@ Module 01 completes the UI system and interaction prototypes. It does not claim 
 
 ## Module 02 — Storage System
 
-### Implemented on the current feature branch
+### Implemented and merged in PR #9
 
 - Versioned IndexedDB database: `roleforge-local`, schema version 1.
 - Object stores for characters, conversations, assets, settings and schema metadata.
@@ -44,12 +44,20 @@ Module 01 completes the UI system and interaction prototypes. It does not claim 
 - No API keys or credentials may be stored in this database.
 - Cross-device sync, backend APIs and account-level data are outside Module 02.
 
-### Verification still required
+### Verified acceptance results
 
-- Run `npm run check` and `npm test` in CI.
-- Exercise IndexedDB create/read/update/delete operations in a real browser.
-- Verify data survives reloads and that existing Module 01 routes still render.
-- Verify asset Blob round-tripping and storage behavior when IndexedDB is unavailable.
+- CI completed successfully: temporary test dependencies installed, Chromium installed, JavaScript syntax checks passed, and `npm test` passed.
+- Character and conversation CRUD/validation passed.
+- Settings persistence after closing/reopening IndexedDB passed.
+- Asset Blob bytes and metadata round-trip and deletion passed.
+- Unavailable IndexedDB failure behavior passed.
+- Headless Chromium verified Module 01 navigation across Home, Characters, Current Chats, Group Chat and Settings without page errors.
+- Headless Chromium verified character, conversation, setting and Blob data survive a page reload.
+
+### Still outstanding
+
+- Verify the post-merge GitHub Pages deployment.
+- Smoke-test the deployed app in Android Chrome. Headless Chromium CI is not a substitute for a physical Android-device check.
 
 ## Official roadmap
 
@@ -59,7 +67,7 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 |---:|---|---|
 | 00 | Core App | Implemented — verification in progress |
 | 01 | UI System | Complete — UI implemented, merged, deployed and visually checked on Android |
-| 02 | Storage System | In progress — IndexedDB foundation implemented; verification pending |
+| 02 | Storage System | Implemented and merged — automated Node and headless Chromium acceptance passed; Android/deployment smoke checks pending |
 | 03 | Backend & API | Planned |
 | 04 | Account & API Activation | Planned |
 | 05 | Model Manager | Planned |
