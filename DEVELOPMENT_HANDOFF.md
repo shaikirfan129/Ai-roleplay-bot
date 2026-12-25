@@ -97,6 +97,22 @@ Automated tests cover:
 
 **Next task: Module 05 — Model Manager.** Preserve the completed account activation and API client interfaces. Do not add provider management UI (Module 06) or chat engines (Modules 07–08) prematurely.
 
+## Completed module — Module 05 Model Manager
+
+- PR #12 merged by squash as `3e0f74b34793aa166c2f125aeba2f98e80723b86`.
+- Feature branch: `module-05-model-manager`.
+- Passing acceptance CI: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51743951714.
+- Tested head: `d82504e98c57b5efbba9894bda4c637ad873ab28`; all 58 tests passed, 0 failed. This includes syntax checks, unit tests, and real Chromium UI acceptance.
+- Added public OpenRouter chat-model catalogue retrieval using `GET /api/v1/models` filtered to chat-completion endpoints. Browsing is unauthenticated and makes no generation request.
+- Added model normalization and safe handling of missing metadata, search by name/model ID, and display of context, input/output modalities and pricing where supplied.
+- Added explicit selection and persistence of only the selected model ID through the existing IndexedDB settings API.
+- Exposed the service as `app.modelManager`; preserved `app.accountActivation`, `app.apiClient`, existing settings/account controls and five-tab navigation.
+- Updated the service-worker shell cache to v10.
+- No API key was used by the model catalogue and no paid model-generation request was made.
+- Physical Android Chrome smoke test of this new deployed build remains pending user confirmation.
+
+**Next task: Module 06 — Provider Manager.** Preserve the model manager and account/API interfaces. Do not begin normal chat or roleplay engines (Modules 07–08) prematurely.
+
 ## Development rules
 
 - Preserve working code and the Module 01 UI.
