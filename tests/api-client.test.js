@@ -194,3 +194,14 @@ test("provider error body is not exposed to the caller", async () => {
       !error.message.includes("sensitive-provider-detail")
   );
 });
+
+
+test("Fetch TypeError network failures are normalized instead of leaking raw errors", async () => {
+  const client = createProviderClient({
+    fetchImpl: async () => { throw new TypeError("Failed to fetch"); }
+  });
+  await assert.rejects(
+    client.createChatCompletion({ apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }] }),
+    (error) => error.code === "API_NETWORK_ERROR" && error.name === "ApiRequestError"
+  );
+});
