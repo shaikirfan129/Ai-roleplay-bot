@@ -4,7 +4,7 @@ Last updated: 2026-12-25
 
 ## Current milestone
 
-**Module 05 — Model Manager**
+**Module 06 — Provider Manager**
 
 Module 02: Complete — PR #9 merged. Automated Chromium acceptance passed, and the user confirmed the deployed PWA works on Android.
 
