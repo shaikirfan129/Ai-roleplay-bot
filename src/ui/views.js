@@ -97,7 +97,24 @@ export function renderChat({ messages, characterName, profileImage, roleplayStep
   `;
 }
 
+export function renderAccountPage(accountStatus = { active: false, label: "" }, accountMessage = "") {
+  const status = accountStatus.active ? "Active · " + escapeHtml(accountStatus.label || "OpenRouter key") : "Not connected";
+  const controls = accountStatus.active
+    ? '<button class="account-primary account-danger" type="button" data-action="deactivate-key">Deactivate key</button>'
+    : '<form class="account-key-form" data-account-form><label for="openrouter-key">OpenRouter API key</label><div class="account-key-field"><input id="openrouter-key" name="apiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-or-v1-…" required><button type="button" data-action="toggle-key-visibility" aria-label="Show API key">Show</button></div><button class="account-primary" type="submit">Validate &amp; activate</button></form>';
+  return [
+    '<main class="simple-page"><header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>',
+    '<section class="simple-page-content"><h1>Settings</h1><p>Manage your RoleForge preferences and account here.</p>',
+    '<section class="account-card" aria-labelledby="account-title"><h2 id="account-title">OpenRouter API</h2>',
+    '<p>Connect your own OpenRouter key to enable future AI features.</p>',
+    '<p class="account-security-note">Your key stays in memory for this page session only. It is not saved to browser storage and must be entered again after a reload. A key is still accessible to the running browser while active.</p>',
+    '<div class="account-status ' + (accountStatus.active ? 'is-active' : '') + '" role="status" aria-live="polite"><span class="account-status-dot"></span><span>' + status + '</span></div>',
+    controls, '<p class="account-feedback" role="status" aria-live="polite">' + escapeHtml(accountMessage) + '</p>',
+    '<a class="account-help-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Manage OpenRouter keys ↗</a></section></section></main>'
+  ].join('');
+}
 export function renderSimplePage(screen) {
+  if (screen === "settings") return renderAccountPage();
   const pages = {
     characters: ["Characters", "Your character library will appear here."],
     currentChats: ["Current Chats", "Your saved and ongoing conversations will appear here."],

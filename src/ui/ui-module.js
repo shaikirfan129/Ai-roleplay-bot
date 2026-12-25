@@ -1,4 +1,4 @@
-import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage } from "./views.js";
+import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderAccountPage } from "./views.js";
 
 const ROUTES = {
   home: "/",
@@ -22,6 +22,8 @@ export function createUiModule() {
   let profileOpen = false;
   let activeProfileTab = "visual";
   let activeTheme = "default";
+  let accountActivation = null;
+  let accountMessage = "";
 
   function addMessage(sender, text) {
     messages.push({ sender, text });
@@ -95,7 +97,23 @@ export function createUiModule() {
     render();
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
+    if (event.target && typeof event.target.matches === "function" && event.target.matches("[data-account-form]")) {
+      event.preventDefault();
+      const input = root.querySelector("#openrouter-key");
+      if (!input || !accountActivation) return;
+      const key = input.value;
+      accountMessage = "Validating with OpenRouter…";
+      render();
+      try {
+        await accountActivation.activate(key);
+        accountMessage = "API key validated and activated for this session.";
+      } catch (error) {
+        accountMessage = error?.message || "Could not activate this API key.";
+      }
+      render();
+      return;
+    }
     event.preventDefault();
     const input = root.querySelector("[data-message-input]");
     if (!input) return;
@@ -139,6 +157,8 @@ export function createUiModule() {
         roleplayStep,
         active: roleplayStep === "active"
       });
+    } else if (screen === "settings") {
+      page = renderAccountPage(accountActivation?.status || { active: false, label: "" }, accountMessage);
     } else {
       page = renderSimplePage(screen);
     }
@@ -183,6 +203,21 @@ export function createUiModule() {
         case "home":
           navigate("home");
           return;
+        case "toggle-key-visibility": {
+          const keyInput = root.querySelector("#openrouter-key");
+          if (keyInput) {
+            const visible = keyInput.type === "password";
+            keyInput.type = visible ? "text" : "password";
+            action.textContent = visible ? "Hide" : "Show";
+            action.setAttribute("aria-label", visible ? "Hide API key" : "Show API key");
+          }
+          return;
+        }
+        case "deactivate-key":
+          accountActivation?.deactivate();
+          accountMessage = "API key deactivated and cleared from this session.";
+          render();
+          return;
         default:
           return;
       }
@@ -199,8 +234,9 @@ export function createUiModule() {
   return {
     id: "ui-system",
     version: "0.3.1",
-    init({ router: appRouter }) {
+    init({ router: appRouter, app }) {
       router = appRouter;
+      accountActivation = app?.accountActivation || null;
       root = document.querySelector("#app-root");
       if (!root) throw new Error("RoleForge app root was not found.");
 

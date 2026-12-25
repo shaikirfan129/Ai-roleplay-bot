@@ -238,3 +238,55 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .sphere-plasma { animation: none; }
 }
+
+
+/* Account and API activation */
+.account-card {
+  width: min(100%, 520px);
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #102338, #0b1928);
+  box-shadow: 0 16px 45px #0003;
+}
+.account-card h2 { margin: 0 0 8px; font-size: 19px; }
+.account-card > p { color: var(--muted); line-height: 1.55; }
+.account-security-note {
+  padding: 11px 12px;
+  border-left: 3px solid #d5a84b;
+  border-radius: 7px;
+  background: #d5a84b12;
+  font-size: 12px;
+}
+.account-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.account-status-dot { width: 9px; height: 9px; border-radius: 50%; background: #718096; }
+.account-status.is-active { color: #80e8bd; }
+.account-status.is-active .account-status-dot { background: #35d39a; box-shadow: 0 0 12px #35d39a88; }
+.account-key-form { display: grid; gap: 10px; }
+.account-key-form label { color: var(--text); font-weight: 650; }
+.account-key-field { display: flex; gap: 8px; }
+.account-key-field input {
+  min-width: 0; flex: 1; padding: 13px 12px; border: 1px solid var(--border);
+  border-radius: 10px; outline: none; background: #071522; color: var(--text);
+}
+.account-key-field input:focus { border-color: var(--accent); }
+.account-key-field button {
+  padding: 0 14px; border: 1px solid var(--border); border-radius: 10px;
+  background: #14283b; color: var(--accent);
+}
+.account-primary {
+  width: 100%; min-height: 46px; margin-top: 8px; padding: 12px 16px;
+  border: 0; border-radius: 11px; background: var(--accent); color: #06121f; font-weight: 800;
+}
+.account-primary:disabled { opacity: .6; cursor: wait; }
+.account-danger { background: #43212a; color: #ffb5c0; border: 1px solid #80414f; }
+.account-feedback { min-height: 20px; margin: 10px 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.account-help-link { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 12px; text-decoration: none; }

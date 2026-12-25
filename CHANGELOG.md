@@ -1,3 +1,12 @@
+## Unreleased — Module 04 Account & API Activation
+
+- Added OpenRouter key validation through the non-generation `GET /api/v1/key` endpoint.
+- Added in-memory, session-only credential activation and deactivation; keys are not persisted in browser storage.
+- Added Account/API Activation controls to Settings with show/hide, safe status messages and security disclosure.
+- Added mocked validator/session tests and Chromium activation, deactivation, storage non-persistence and reload tests.
+- Updated the service-worker shell cache to v9.
+- Automated acceptance passed: 51 tests, 0 failures (CI run 51695854786).
+
 ## 0.5.0 — Module 03 API foundation
 
 - Completed and squash-merged PR #10 as `c4299fc69e01f7b0e8cc424b4d7533c74f538af7` after automated acceptance passed.
