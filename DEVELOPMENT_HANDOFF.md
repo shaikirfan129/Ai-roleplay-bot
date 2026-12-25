@@ -73,16 +73,22 @@ Automated tests cover:
 
 ## Next task
 
-**Module 03 — Backend & API is now in progress** on `module-03-backend-api`.
+**Module 03 — Backend & API: COMPLETE (automated acceptance passed)**
+
+- PR #10 merged by squash as `c4299fc69e01f7b0e8cc424b4d7533c74f538af7`.
+- Feature branch: `module-03-backend-api`.
+- Passing latest CI: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51691487644 (head `aee11e55b68b97c4ae0dbfed676592afbbc0bee0`).
+- CI installed Chromium, passed syntax checks, and passed the complete Node test suite including the Module 01 browser navigation and Module 02 storage persistence acceptance tests.
+- User confirmation of Android Chrome smoke test for this new merge is still pending; CI is headless Chromium, not a physical Android device.
 
 - Plan and acceptance criteria: `docs/MODULE_03_PLAN.md`.
 - Initial provider-independent Fetch client supports OpenRouter-compatible chat completions.
 - API service is registered as `app.apiClient`; UI does not call it yet.
 - Credentials are injected at request time only; this module does not persist keys.
 - No automatic retries or paid model fallback.
-- Automated tests and CI acceptance are pending.
+- Automated acceptance passed. The API client is a transport foundation only; no production model request has been sent and no UI chat workflow consumes it yet.
 
-Continue Module 03 only. Do not begin account/key activation, model manager, provider manager, or chat engines early.
+**Next task: Module 04 — Account & API Activation.** Before starting, the user should smoke-test the updated deployed PWA on Android Chrome after the GitHub Pages deployment completes. Do not store API keys in Module 02 IndexedDB; design activation to inject credentials at runtime. Model Manager, Provider Manager and chat engines remain later modules.
 
 ## Development rules
 
