@@ -1,4 +1,4 @@
-const CACHE_NAME = "roleforge-shell-v8";
+const CACHE_NAME = "roleforge-shell-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -17,6 +17,9 @@ const APP_SHELL = [
   "./src/api/api-errors.js",
   "./src/api/provider-client.js",
   "./src/api/api-module.js",
+  "./src/account/credential-session.js",
+  "./src/account/openrouter-key-validator.js",
+  "./src/account/account-module.js",
   "./src/ui/ui-module.js",
   "./src/ui/views.js",
   "./src/ui/styles.css"
