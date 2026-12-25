@@ -1,7 +1,7 @@
 # Module 06 — Provider Manager
 
-**Status:** In progress — implementation on feature branch
-**Branch:** `module-06-provider-manager`
+**Status:** Complete — merged into main after passing automated acceptance
+**Feature branch:** `module-06-provider-manager`
 **Prerequisites:** Modules 00–05.
 
 ## Goal
@@ -39,17 +39,17 @@ Add a provider-management layer that describes supported API providers, lets the
 
 ## Acceptance criteria
 
-- [ ] Provider registry exposes immutable built-in provider definitions.
-- [ ] Provider Manager validates provider configuration and endpoint URLs.
-- [ ] Selected provider and non-secret custom endpoint configuration persist through IndexedDB.
-- [ ] Invalid saved provider settings fall back safely to OpenRouter.
-- [ ] API client can use selected provider endpoint without changing its completion contract.
-- [ ] OpenRouter remains the default and existing Module 04 activation still works.
-- [ ] UI exposes a dedicated Provider Manager page and accurately communicates custom-provider limitations.
-- [ ] Settings API and Model Manager remain separate and functional.
-- [ ] No API credentials are persisted.
-- [ ] Unit, browser, syntax and CI acceptance pass.
-- [ ] No real generation request or paid API request is used.
+- [x] Provider registry exposes immutable built-in provider definitions.
+- [x] Provider Manager validates provider configuration and endpoint URLs.
+- [x] Selected provider and non-secret custom endpoint configuration persist through IndexedDB.
+- [x] Invalid saved provider settings fall back safely to OpenRouter.
+- [x] API client can use selected provider endpoint without changing its completion contract.
+- [x] OpenRouter remains the default and existing Module 04 activation still works.
+- [x] UI exposes a dedicated Provider Manager page and accurately communicates custom-provider limitations.
+- [x] Settings API and Model Manager remain separate and functional.
+- [x] No API credentials are persisted.
+- [x] Unit, browser, syntax and CI acceptance pass.
+- [x] No real generation request or paid API request is used.
 
 ## Integration contract
 
@@ -58,6 +58,18 @@ Add a provider-management layer that describes supported API providers, lets the
 - It does not replace `app.apiClient`, `app.accountActivation` or `app.modelManager`.
 - Module initialization order: storage → API → account activation → model manager → provider manager → UI.
 
+## Verified implementation and acceptance
+
+- PR #14: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/14
+- Feature branch: `module-06-provider-manager`
+- Final tested head: `14199c5da428e36af301431bb84737368125486d`
+- Squash merge commit: `1b8f90ee41afbeb666d0033702f722c9ebcf432f`
+- Passing PR CI run #105: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51805952162
+- JavaScript syntax checks passed; all 67 automated tests passed (67 passed, 0 failed), including real Chromium acceptance for provider selection, endpoint validation/save, reload persistence, and no page errors.
+- No live provider completion or paid API request was made.
+- Custom OpenAI-compatible provider remains configuration-only: endpoint saving works, but credential activation and generation through arbitrary custom providers are not implemented.
+- Physical Android-device smoke test for this release remains pending user confirmation.
+
 ## Merge record
 
-Pending implementation and acceptance.
+PR #14 was squash-merged into `main` as `1b8f90ee41afbeb666d0033702f722c9ebcf432f`.
