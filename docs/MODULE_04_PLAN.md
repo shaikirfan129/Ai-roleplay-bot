@@ -1,6 +1,6 @@
 # Module 04 — Account & API Activation
 
-**Status:** Complete — automated acceptance passed; PR merge pending
+**Status:** Complete — PR #11 merged after automated acceptance passed
 **Branch:** `module-04-account-api-activation`
 **Prerequisites:** Modules 00–03.
 
@@ -43,18 +43,18 @@ Therefore this module uses **session-only credential storage in memory**:
 ## Acceptance criteria
 
 - [x] Settings contains an Account/API Activation section consistent with the existing mobile UI.
-- [ ] User can enter, reveal/hide, activate and deactivate an OpenRouter key.
-- [ ] Key validation uses an authentication/key endpoint and does not generate a completion.
-- [ ] Invalid credentials and network/provider failures produce safe, useful status messages.
-- [ ] The full key is not rendered after activation and is not written to persistent storage, logs, URLs or caches.
-- [ ] Active credential is held in memory only and is unavailable after reload.
-- [ ] Deactivation clears the in-memory credential and updates UI status.
-- [ ] Module 03 can use the active credential without storing it.
-- [ ] Existing Module 01 navigation and Module 02 storage acceptance tests remain green.
-- [ ] Mocked API activation tests cover success, invalid key, network error, malformed response, deactivation and reload behavior.
-- [ ] Chromium UI acceptance verifies the account controls and no uncaught page errors.
-- [ ] `npm run check` and `npm test` pass in CI.
-- [ ] No real API key or paid provider call is used in automated tests.
+- [x] User can enter, reveal/hide, activate and deactivate an OpenRouter key.
+- [x] Key validation uses an authentication/key endpoint and does not generate a completion.
+- [x] Invalid credentials and network/provider failures produce safe, useful status messages.
+- [x] The full key is not rendered after activation and is not written to persistent storage, logs, URLs or caches.
+- [x] Active credential is held in memory only and is unavailable after reload.
+- [x] Deactivation clears the in-memory credential and updates UI status.
+- [x] Module 03 can use the active credential without storing it.
+- [x] Existing Module 01 navigation and Module 02 storage acceptance tests remain green.
+- [x] Mocked API activation tests cover success, invalid key, network error, malformed response, deactivation and reload behavior.
+- [x] Chromium UI acceptance verifies the account controls and no uncaught page errors.
+- [x] `npm run check` and `npm test` pass in CI.
+- [x] No real API key or paid provider call is used in automated tests.
 
 ## Implementation outline
 
@@ -65,9 +65,10 @@ Therefore this module uses **session-only credential storage in memory**:
 - Add focused unit and browser tests.
 - Update the service-worker shell cache version for new files.
 
-## Acceptance and verification record
+## Merge and acceptance record
 
 - PR #11: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/11
+- Squash merge commit: `63f700ec77d6600f37b95d10fc94ed46f83c393a`.
 - Passing CI run: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51695854786
 - Tested head: `b2fbdc14bbad64fb21d222534aad0c52d8385974`.
 - CI passed Chromium installation, JavaScript syntax checks, and all 51 Node/Chromium tests (51 passed, 0 failed).
