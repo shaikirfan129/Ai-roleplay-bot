@@ -260,3 +260,26 @@ test("real Chromium: Settings separates API and Model Manager into independent p
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+
+test("real Chromium: Provider Manager page selects providers and saves a safe endpoint", async () => {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(origin, { waitUntil: "networkidle" });
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("button", { name: /Provider Manager/ }).click();
+  await page.getByRole("heading", { name: "Provider Manager" }).waitFor();
+  await page.getByRole("button", { name: /Custom OpenAI-compatible/ }).click();
+  await page.locator("#provider-endpoint").fill("https://api.example.test/v1/chat/completions");
+  await page.getByRole("button", { name: "Save endpoint" }).click();
+  await page.getByText(/Custom endpoint saved/).waitFor();
+  assert.equal(await page.locator("#provider-endpoint").inputValue(), "https://api.example.test/v1/chat/completions");
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("button", { name: /Provider Manager/ }).click();
+  await page.locator("#provider-endpoint").waitFor();
+  assert.equal(await page.locator("#provider-endpoint").inputValue(), "https://api.example.test/v1/chat/completions");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
