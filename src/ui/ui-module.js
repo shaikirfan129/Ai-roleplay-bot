@@ -307,6 +307,7 @@ export function createUiModule() {
         router.register(path, () => {
           screen = screenName;
           render();
+          if (screenName === "settings" && !modelManager?.loaded) refreshModels();
         });
       }
 
@@ -314,7 +315,6 @@ export function createUiModule() {
       root.addEventListener("submit", handleSubmit);
       root.addEventListener("change", handleInput);
       root.addEventListener("input", handleInput);
-      refreshModels();
     }
   };
 }
