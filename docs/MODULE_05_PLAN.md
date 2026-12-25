@@ -1,6 +1,6 @@
 # Module 05 — Model Manager
 
-**Status:** Complete — PR #12 merged after all acceptance tests passed
+**Status:** Complete — PR #12 merged; follow-up Settings redesign PR #13 merged, CI/deployment passed and user confirmed Android behavior
 **Branch:** `module-05-model-manager`
 **Prerequisites:** Modules 00–04.
 
@@ -17,7 +17,7 @@ Provide a usable model catalogue and model-selection experience for RoleForge wh
 5. Let the user select a model and persist only the selected model ID using the existing `app.storage` settings API. Never persist API credentials.
 6. Expose the model manager as `app.modelManager`, with catalogue refresh, list/search, selected-model read and selection methods.
 7. Keep selection independent from the active API credential. Browsing and selecting models must work while disconnected; generation remains unavailable until Module 04 activation.
-8. Add a model selection section to the existing Settings screen without changing the five-tab navigation or unrelated screens.
+8. Provide a Settings landing page with separate OpenRouter API and Model Manager destinations. Each destination opens its own page with back navigation; preserve the five-tab bottom navigation.
 9. Use request cancellation/timeout and normalized safe errors. Do not automatically retry provider requests.
 10. Add unit and real Chromium acceptance tests with mocked OpenRouter responses.
 
@@ -39,16 +39,16 @@ Provide a usable model catalogue and model-selection experience for RoleForge wh
 ## Acceptance criteria
 
 - [x] Public catalogue loads without an activated key and without a completion request.
-- [ ] Valid catalogue records normalize; malformed records are skipped safely.
-- [ ] Search matches model name and model ID.
-- [ ] Selection is explicit and reflected in the UI.
-- [ ] Selected model ID survives reload through the existing settings store.
-- [ ] Missing/invalid saved model selection is handled safely.
-- [ ] Loading, empty, error and disconnected-account states are clear and accessible.
-- [ ] No credentials are stored or exposed by the model manager.
-- [ ] Existing account activation and Modules 01–03 behavior remain intact.
-- [ ] Unit tests, browser tests, syntax checks and CI pass.
-- [ ] No real model-generation request or paid request is used in acceptance tests.
+- [x] Valid catalogue records normalize; malformed records are skipped safely.
+- [x] Search matches model name and model ID.
+- [x] Selection is explicit and reflected in the UI.
+- [x] Selected model ID survives reload through the existing settings store.
+- [x] Missing/invalid saved model selection is handled safely.
+- [x] Loading, empty, error and disconnected-account states are clear and accessible.
+- [x] No credentials are stored or exposed by the model manager.
+- [x] Existing account activation and Modules 01–03 behavior remain intact.
+- [x] Unit tests, browser tests, syntax checks and CI pass.
+- [x] No real model-generation request or paid request is used in acceptance tests.
 
 ## Security and cost notes
 
@@ -56,4 +56,17 @@ The model catalogue is public metadata. It is separate from user credentials. Se
 
 ## Merge record
 
-Pending acceptance.
+- Module 05 implementation PR #12: squash merge `3e0f74b34793aa166c2f125aeba2f98e80723b86`; acceptance CI [51743951714](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51743951714), 58 tests passed.
+- Settings page separation PR #13: squash merge `d947f2492952747052a37137d60601f784e1bfb5`.
+- PR acceptance CI [51760886699](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51760886699) passed.
+- Post-merge main CI [51761163174](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51761163174) passed.
+- GitHub Pages deployment [51761163177](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51761163177) succeeded.
+- User confirmed the deployed separate Settings pages work on Android.
+
+## Follow-up UI acceptance
+
+- [x] Settings landing page contains separate OpenRouter API and Model Manager destinations.
+- [x] API page contains API-key controls without the model catalogue.
+- [x] Model Manager page contains catalogue/search/selection without API-key controls.
+- [x] Back navigation returns to Settings; five-tab bottom navigation remains intact.
+- [x] User verified the deployed layout on Android.
