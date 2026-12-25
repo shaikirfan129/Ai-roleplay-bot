@@ -98,7 +98,7 @@ export function createUiModule() {
   }
 
   async function handleSubmit(event) {
-    if (event.target.matches("[data-account-form]")) {
+    if (event.target?.matches?.("[data-account-form"])) {
       event.preventDefault();
       const input = root.querySelector("#openrouter-key");
       if (!input || !accountActivation) return;
