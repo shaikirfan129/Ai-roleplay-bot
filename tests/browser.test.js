@@ -203,6 +203,8 @@ test("real Chromium: model catalogue search, selection and preference survive re
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#app-root")?.dataset.theme || document.querySelector("#app-root")?.querySelector("h1"));
+  assert.equal(await page.locator('[data-screen="settings"]').count(), 1, await page.locator("#app-root").innerText());
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("heading", { name: "Model Manager" }).waitFor();
   await page.getByText("GPT Test", { exact: true }).waitFor();
