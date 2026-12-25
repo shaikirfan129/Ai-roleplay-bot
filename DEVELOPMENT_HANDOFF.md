@@ -71,24 +71,31 @@ Automated tests cover:
 - Data is not automatically shared across devices and may be lost if site data is cleared.
 - CI used headless Chromium; it is not an Android Chrome device test.
 
-## Next task
-
-**Module 03 — Backend & API: COMPLETE (automated acceptance passed)**
+## Completed module — Module 03 Backend & API
 
 - PR #10 merged by squash as `c4299fc69e01f7b0e8cc424b4d7533c74f538af7`.
-- Feature branch: `module-03-backend-api`.
-- Passing latest CI: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51691487644 (head `aee11e55b68b97c4ae0dbfed676592afbbc0bee0`).
-- CI installed Chromium, passed syntax checks, and passed the complete Node test suite including the Module 01 browser navigation and Module 02 storage persistence acceptance tests.
-- User confirmation of Android Chrome smoke test for this new merge is still pending; CI is headless Chromium, not a physical Android device.
+- Passing CI: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51691487644.
+- Provider-independent OpenRouter-compatible Fetch client registered as `app.apiClient`.
+- Runtime-only API key injection, validation, normalized errors, timeout/cancellation and no automatic retries.
+- No production model request or paid request was made.
+- Physical Android smoke test for the post-merge build was not confirmed.
 
-- Plan and acceptance criteria: `docs/MODULE_03_PLAN.md`.
-- Initial provider-independent Fetch client supports OpenRouter-compatible chat completions.
-- API service is registered as `app.apiClient`; UI does not call it yet.
-- Credentials are injected at request time only; this module does not persist keys.
-- No automatic retries or paid model fallback.
-- Automated acceptance passed. The API client is a transport foundation only; no production model request has been sent and no UI chat workflow consumes it yet.
+## Completed module — Module 04 Account & API Activation
 
-**Next task: Module 04 — Account & API Activation.** Before starting, the user should smoke-test the updated deployed PWA on Android Chrome after the GitHub Pages deployment completes. Do not store API keys in Module 02 IndexedDB; design activation to inject credentials at runtime. Model Manager, Provider Manager and chat engines remain later modules.
+- PR #11 merged by squash as `63f700ec77d6600f37b95d10fc94ed46f83c393a`.
+- Feature branch: `module-04-account-api-activation`.
+- Passing acceptance CI: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51695854786.
+- Tested head: `b2fbdc14bbad64fb21d222534aad0c52d8385974`; all 51 tests passed, 0 failed.
+- Settings now includes OpenRouter API key entry, show/hide, validation, activation and deactivation.
+- Key validation uses the non-generation `GET https://openrouter.ai/api/v1/key` endpoint.
+- Credential remains in memory only and is not written to IndexedDB, localStorage or sessionStorage. It is cleared on deactivation and a fresh page session.
+- `app.accountActivation` provides activation status and a controlled `createChatCompletion()` method that passes the active key to Module 03 without persisting it.
+- Automated Chromium test uses a mocked key and verifies activation, masking/removal of the field, no key in local/session storage, deactivation and fresh-session behavior.
+- No real API key or paid model-generation request was used.
+- Static-PWA warning remains: the active key is accessible to the running browser and page scripts. This is not secure server-side secret storage.
+- Physical Android Chrome smoke test after this merge remains pending user confirmation.
+
+**Next task: Module 05 — Model Manager.** Preserve the completed account activation and API client interfaces. Do not add provider management UI (Module 06) or chat engines (Modules 07–08) prematurely.
 
 ## Development rules
 
