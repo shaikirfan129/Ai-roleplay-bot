@@ -162,6 +162,7 @@ test("real Chromium: Account settings activates, masks, deactivates and forgets 
   await page.locator('[data-screen="home"]').click();
   await page.reload({ waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.getByText("Not connected").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 1);
   await page.locator("#openrouter-key").fill(apiKey);
@@ -172,6 +173,7 @@ test("real Chromium: Account settings activates, masks, deactivates and forgets 
   await page.locator('[data-screen="home"]').click();
   await page.reload({ waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.getByText("Not connected").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 1);
   assert.deepEqual(errors, []);
@@ -210,7 +212,7 @@ test("real Chromium: model catalogue search, selection and preference survive re
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /Model Manager/ }).click();
   await page.getByRole("heading", { name: "Model Manager" }).first().waitFor();
-  await page.getByText("GPT Test", { exact: true }).waitFor();
+  await page.getByText("openai/gpt-test", { exact: true }).waitFor();
   await page.locator("#model-search").fill("gemini");
   await page.locator('[data-model-id="google/gemini-test"]').waitFor();
   assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
@@ -246,7 +248,7 @@ test("real Chromium: Settings separates API and Model Manager into independent p
   await page.getByRole("heading", { name: "OpenRouter API" }).first().waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 1);
   assert.equal(await page.locator(".model-manager-card").count(), 0);
-  await page.getByRole("button", { name: /Settings/ }).click();
+  await page.locator(".page-back[data-action=\"settings\"]").click();
   await page.getByRole("heading", { name: "Settings" }).waitFor();
   await page.getByRole("button", { name: /Model Manager/ }).click();
   await page.getByRole("heading", { name: "Model Manager" }).first().waitFor();
