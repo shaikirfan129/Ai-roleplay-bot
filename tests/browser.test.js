@@ -286,7 +286,9 @@ test("real Chromium: Provider Manager page selects providers and saves a safe en
   await page.getByText(/Custom endpoint saved/).waitFor();
   assert.equal(await page.locator("#provider-endpoint").inputValue(), "https://api.example.test/v1/chat/completions");
   await page.reload({ waitUntil: "networkidle" });
-  await page.locator('.page-back[data-action="settings"]').click();
+  // The app currently boots to Home after a reload; navigate through the
+  // supported UI before checking that the provider preference persisted.
+  await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /Provider Manager/ }).click();
   await page.locator("#provider-endpoint").waitFor();
   assert.equal(await page.locator("#provider-endpoint").inputValue(), "https://api.example.test/v1/chat/completions");
