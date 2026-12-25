@@ -1,4 +1,4 @@
-import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderSettingsPage, renderAccountPage, renderModelManager } from "./views.js";
+import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderSettingsPage, renderAccountPage, renderModelManagerPage } from "./views.js";
 
 const ROUTES = {
   home: "/",
