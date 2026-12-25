@@ -255,7 +255,7 @@ test("real Chromium: Settings separates API and Model Manager into independent p
   await page.getByRole("button", { name: /Refresh/ }).waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
   assert.equal(await page.locator(".model-manager-card").count(), 1);
-  await page.getByRole("button", { name: /Settings/ }).click();
+  await page.locator(".page-back[data-action=\"settings\"]").click();
   await page.getByRole("heading", { name: "Settings" }).waitFor();
   assert.deepEqual(errors, []);
   await page.close();
