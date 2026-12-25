@@ -1,4 +1,4 @@
-import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderAccountPage } from "./views.js";
+import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderAccountPage, renderModelManager } from "./views.js";
 
 const ROUTES = {
   home: "/",
@@ -159,18 +159,23 @@ export function createUiModule() {
     };
   }
 
+  function renderModelPanel() {
+    const panel = root?.querySelector(".model-manager-card");
+    if (panel) panel.outerHTML = renderModelManager(getModelViewState());
+  }
+
   async function refreshModels() {
     if (!modelManager || modelLoading) return;
     modelLoading = true;
     modelError = "";
-    render();
+    renderModelPanel();
     try {
       await modelManager.refresh();
     } catch (error) {
       modelError = error?.message || "Could not load models.";
     } finally {
       modelLoading = false;
-      render();
+      renderModelPanel();
     }
   }
 
@@ -182,7 +187,7 @@ export function createUiModule() {
     } catch (error) {
       modelError = error?.message || "Could not save the selected model.";
     }
-    render();
+    renderModelPanel();
   }
 
   function render() {
@@ -286,7 +291,7 @@ export function createUiModule() {
       const input = event.target;
       const position = input.selectionStart;
       modelQuery = input.value;
-      render();
+      renderModelPanel();
       const replacement = root.querySelector("#model-search");
       replacement?.focus();
       if (replacement && position !== null) replacement.setSelectionRange(position, position);
