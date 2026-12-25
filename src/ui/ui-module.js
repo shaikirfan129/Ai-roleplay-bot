@@ -1,4 +1,4 @@
-import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderAccountPage, renderModelManager } from "./views.js";
+import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderSettingsPage, renderAccountPage, renderModelManager } from "./views.js";
 
 const ROUTES = {
   home: "/",
@@ -6,7 +6,9 @@ const ROUTES = {
   characters: "/characters",
   currentChats: "/current-chats",
   groupChat: "/group-chat",
-  settings: "/settings"
+  settings: "/settings",
+  accountApi: "/settings/api",
+  modelManager: "/settings/models"
 };
 
 export function createUiModule() {
@@ -312,7 +314,7 @@ export function createUiModule() {
         router.register(path, () => {
           screen = screenName;
           render();
-          if (screenName === "settings" && !modelManager?.loaded) refreshModels();
+          if (screenName === "modelManager" && !modelManager?.loaded) refreshModels();
         });
       }
 
