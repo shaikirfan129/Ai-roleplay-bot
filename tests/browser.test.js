@@ -128,3 +128,39 @@ test("real Chromium: IndexedDB CRUD, Blob round-trip, and persistence after relo
   assert.deepEqual(afterReload.assetBytes, [0, 1, 127, 128, 255]);
   await page.close();
 });
+
+
+test("real Chromium: Account settings activates, masks, deactivates and forgets the key on reload", async () => {
+  const page = await browser.newPage();
+  const apiKey = `sk-or-v1-${"a".repeat(64)}`;
+  await page.route("https://openrouter.ai/api/v1/key", async (route) => {
+    const auth = route.request().headers()["authorization"];
+    if (auth !== `Bearer ${apiKey}`) {
+      await route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "unauthorized" }) });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: { label: "Browser acceptance key", limit: 2, limit_remaining: 2 } })
+    });
+  });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(origin, { waitUntil: "networkidle" });
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("heading", { name: "Settings" }).waitFor();
+  await page.locator("#openrouter-key").fill(apiKey);
+  await page.getByRole("button", { name: "Validate & activate" }).click();
+  await page.getByText("Active · Browser acceptance key").waitFor();
+  assert.equal(await page.locator("#openrouter-key").count(), 0);
+  assert.equal(await page.locator("[data-action='deactivate-key']").count(), 1);
+  await page.locator("[data-action='deactivate-key']").click();
+  await page.getByText("API key deactivated and cleared from this session.").waitFor();
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByText("Not connected").waitFor();
+  assert.equal(await page.locator("#openrouter-key").count(), 1);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
