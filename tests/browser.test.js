@@ -151,7 +151,7 @@ test("real Chromium: Account settings activates, masks, deactivates and forgets 
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("heading", { name: "Settings" }).waitFor();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
-  await page.getByRole("heading", { name: "OpenRouter API" }).waitFor();
+  await page.getByRole("heading", { name: "OpenRouter API" }).first().waitFor();
   await page.locator("#openrouter-key").fill(apiKey);
   await page.getByRole("button", { name: "Validate & activate" }).click();
   await page.getByText("Active · Browser acceptance key").waitFor();
@@ -209,7 +209,7 @@ test("real Chromium: model catalogue search, selection and preference survive re
   assert.equal(await page.locator('[data-screen="settings"]').count(), 1, await page.locator("#app-root").innerText());
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /Model Manager/ }).click();
-  await page.getByRole("heading", { name: "Model Manager" }).waitFor();
+  await page.getByRole("heading", { name: "Model Manager" }).first().waitFor();
   await page.getByText("GPT Test", { exact: true }).waitFor();
   await page.locator("#model-search").fill("gemini");
   await page.locator('[data-model-id="google/gemini-test"]').waitFor();
@@ -243,13 +243,13 @@ test("real Chromium: Settings separates API and Model Manager into independent p
   assert.equal(await page.locator("#openrouter-key").count(), 0);
   assert.equal(await page.locator(".model-manager-card").count(), 0);
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
-  await page.getByRole("heading", { name: "OpenRouter API" }).waitFor();
+  await page.getByRole("heading", { name: "OpenRouter API" }).first().waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 1);
   assert.equal(await page.locator(".model-manager-card").count(), 0);
   await page.getByRole("button", { name: /Settings/ }).click();
   await page.getByRole("heading", { name: "Settings" }).waitFor();
   await page.getByRole("button", { name: /Model Manager/ }).click();
-  await page.getByRole("heading", { name: "Model Manager" }).waitFor();
+  await page.getByRole("heading", { name: "Model Manager" }).first().waitFor();
   await page.getByRole("button", { name: /Refresh/ }).waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
   assert.equal(await page.locator(".model-manager-card").count(), 1);
