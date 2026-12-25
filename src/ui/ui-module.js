@@ -1,4 +1,4 @@
-import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderAccountPage } from "./views.js";
+import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderAccountPage, renderModelManager } from "./views.js";
 
 const ROUTES = {
   home: "/",
@@ -24,6 +24,10 @@ export function createUiModule() {
   let activeTheme = "default";
   let accountActivation = null;
   let accountMessage = "";
+  let modelManager = null;
+  let modelLoading = false;
+  let modelError = "";
+  let modelQuery = "";
 
   function addMessage(sender, text) {
     messages.push({ sender, text });
@@ -141,6 +145,51 @@ export function createUiModule() {
     render();
   }
 
+  function getModelViewState() {
+    const all = modelManager?.list() || [];
+    const filtered = modelManager?.search(modelQuery) || [];
+    return {
+      models: all,
+      filteredModels: filtered.slice(0, 30),
+      filteredCount: filtered.length,
+      selectedId: modelManager?.selectedModelId || "",
+      loading: modelLoading,
+      error: modelError,
+      query: modelQuery
+    };
+  }
+
+  function renderModelPanel() {
+    const panel = root?.querySelector(".model-manager-card");
+    if (panel) panel.outerHTML = renderModelManager(getModelViewState());
+  }
+
+  async function refreshModels() {
+    if (!modelManager || modelLoading) return;
+    modelLoading = true;
+    modelError = "";
+    renderModelPanel();
+    try {
+      await modelManager.refresh();
+    } catch (error) {
+      modelError = error?.message || "Could not load models.";
+    } finally {
+      modelLoading = false;
+      renderModelPanel();
+    }
+  }
+
+  async function selectModel(modelId) {
+    if (!modelManager) return;
+    try {
+      await modelManager.select(modelId);
+      modelError = "";
+    } catch (error) {
+      modelError = error?.message || "Could not save the selected model.";
+    }
+    renderModelPanel();
+  }
+
   function render() {
     if (!root) return;
 
@@ -158,7 +207,7 @@ export function createUiModule() {
         active: roleplayStep === "active"
       });
     } else if (screen === "settings") {
-      page = renderAccountPage(accountActivation?.status || { active: false, label: "" }, accountMessage);
+      page = renderAccountPage(accountActivation?.status || { active: false, label: "" }, accountMessage, getModelViewState());
     } else {
       page = renderSimplePage(screen);
     }
@@ -179,6 +228,12 @@ export function createUiModule() {
   function handleClick(event) {
     const target = event.target instanceof Element ? event.target : event.target.parentElement;
     if (!target) return;
+
+    const modelOption = target.closest("[data-model-id]");
+    if (modelOption) {
+      selectModel(modelOption.dataset.modelId);
+      return;
+    }
 
     const action = target.closest("[data-action]");
     if (action) {
@@ -213,6 +268,9 @@ export function createUiModule() {
           }
           return;
         }
+        case "refresh-models":
+          refreshModels();
+          return;
         case "deactivate-key":
           accountActivation?.deactivate();
           accountMessage = "API key deactivated and cleared from this session.";
@@ -229,6 +287,15 @@ export function createUiModule() {
 
   function handleInput(event) {
     if (event.target.matches("[data-character-image]")) handleImage(event);
+    if (event.type === "input" && event.target.matches("#model-search")) {
+      const input = event.target;
+      const position = input.selectionStart;
+      modelQuery = input.value;
+      renderModelPanel();
+      const replacement = root.querySelector("#model-search");
+      replacement?.focus();
+      if (replacement && position !== null) replacement.setSelectionRange(position, position);
+    }
   }
 
   return {
@@ -237,6 +304,7 @@ export function createUiModule() {
     init({ router: appRouter, app }) {
       router = appRouter;
       accountActivation = app?.accountActivation || null;
+      modelManager = app?.modelManager || null;
       root = document.querySelector("#app-root");
       if (!root) throw new Error("RoleForge app root was not found.");
 
@@ -244,12 +312,14 @@ export function createUiModule() {
         router.register(path, () => {
           screen = screenName;
           render();
+          if (screenName === "settings" && !modelManager?.loaded) refreshModels();
         });
       }
 
       root.addEventListener("click", handleClick);
       root.addEventListener("submit", handleSubmit);
       root.addEventListener("change", handleInput);
+      root.addEventListener("input", handleInput);
     }
   };
 }
