@@ -321,3 +321,19 @@ button { cursor: pointer; }
 .model-option-meta { color: var(--muted); font-size: 11px; line-height: 1.4; }
 .model-feedback { padding: 10px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .model-disclaimer { margin: 14px 0 0; }
+
+
+/* Settings landing page and dedicated subpages */
+.settings-links { display: grid; gap: 12px; width: min(100%, 520px); margin-top: 24px; }
+.settings-link-card {
+  width: 100%; display: grid; grid-template-columns: 42px minmax(0, 1fr) 18px; align-items: center; gap: 12px;
+  padding: 17px; border: 1px solid var(--border); border-radius: 15px; background: linear-gradient(145deg, #102338, #0b1928);
+  color: var(--text); text-align: left;
+}
+.settings-link-card:focus-visible, .page-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.settings-link-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: #00d5e815; color: var(--accent); font-size: 23px; }
+.settings-link-card > span:nth-child(2) { display: grid; gap: 5px; }
+.settings-link-card small { color: var(--muted); line-height: 1.4; }
+.settings-chevron { color: var(--accent); font-size: 25px; }
+.page-back { margin-bottom: 18px; padding: 8px 0; border: 0; background: transparent; color: var(--accent); font-weight: 650; }
+.simple-page-content > .model-manager-card { width: min(100%, 720px); margin-top: 20px; }

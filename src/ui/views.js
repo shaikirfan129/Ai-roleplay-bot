@@ -134,22 +134,52 @@ export function renderModelManager(modelState = {}) {
     '<p class="model-disclaimer">Pricing is shown in USD per 1 million tokens when supplied by OpenRouter. Actual provider availability and final costs can vary. Selecting a model only saves its ID; it does not send a generation request.</p>' +
     (modelState.error && models.length ? '<p class="model-feedback" role="alert">' + escapeHtml(modelState.error) + '</p>' : '') + '</section>';
 }
-export function renderAccountPage(accountStatus = { active: false, label: "" }, accountMessage = "", modelState = {}) {
+export function renderAccountPage(accountStatus = { active: false, label: "" }, accountMessage = "") {
   const status = accountStatus.active ? "Active · " + escapeHtml(accountStatus.label || "OpenRouter key") : "Not connected";
   const controls = accountStatus.active
     ? '<button class="account-primary account-danger" type="button" data-action="deactivate-key">Deactivate key</button>'
     : '<form class="account-key-form" data-account-form><label for="openrouter-key">OpenRouter API key</label><div class="account-key-field"><input id="openrouter-key" name="apiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-or-v1-…" required><button type="button" data-action="toggle-key-visibility" aria-label="Show API key">Show</button></div><button class="account-primary" type="submit">Validate &amp; activate</button></form>';
   return [
     '<main class="simple-page"><header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>',
-    '<section class="simple-page-content"><h1>Settings</h1><p>Manage your RoleForge preferences and account here.</p>',
+    '<section class="simple-page-content"><button class="page-back" type="button" data-action="settings">← Settings</button><h1>OpenRouter API</h1><p>Connect and manage your API key.</p>',
     '<section class="account-card" aria-labelledby="account-title"><h2 id="account-title">OpenRouter API</h2>',
     '<p>Connect your own OpenRouter key to enable future AI features.</p>',
     '<p class="account-security-note">Your key stays in memory for this page session only. It is not saved to browser storage and must be entered again after a reload. A key is still accessible to the running browser while active.</p>',
     '<div class="account-status ' + (accountStatus.active ? 'is-active' : '') + '" role="status" aria-live="polite"><span class="account-status-dot"></span><span>' + status + '</span></div>',
     controls, '<p class="account-feedback" role="status" aria-live="polite">' + escapeHtml(accountMessage) + '</p>',
-    renderModelManager(modelState), '<a class="account-help-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Manage OpenRouter keys ↗</a></section></section></main>'
+    '<a class="account-help-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Manage OpenRouter keys ↗</a></section></section></main>'
   ].join('');
 }
+export function renderSettingsPage() {
+  return `
+    <main class="simple-page">
+      <header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>
+      <section class="simple-page-content">
+        <h1>Settings</h1><p>Manage your RoleForge preferences and account here.</p>
+        <div class="settings-links">
+          <button type="button" class="settings-link-card" data-screen="accountApi">
+            <span class="settings-link-icon" aria-hidden="true">⌑</span><span><strong>OpenRouter API</strong><small>Connect and manage your API key.</small></span><span class="settings-chevron" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="settings-link-card" data-screen="modelManager">
+            <span class="settings-link-icon" aria-hidden="true">✧</span><span><strong>Model Manager</strong><small>Browse, search and select AI models.</small></span><span class="settings-chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+    </main>`;
+}
+
+export function renderModelManagerPage(modelState = {}) {
+  return `
+    <main class="simple-page">
+      <header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>
+      <section class="simple-page-content">
+        <button class="page-back" type="button" data-action="settings">← Settings</button>
+        <h1>Model Manager</h1><p>Browse chat models and choose your preferred model.</p>
+        ${renderModelManager(modelState)}
+      </section>
+    </main>`;
+}
+
 export function renderSimplePage(screen) {
   if (screen === "settings") return renderAccountPage();
   const pages = {
