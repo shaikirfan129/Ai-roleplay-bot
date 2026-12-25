@@ -121,7 +121,7 @@ export function createProviderClient({
         usage: payload.usage && typeof payload.usage === "object" ? payload.usage : null
       });
     } catch (error) {
-      if (error instanceof ApiRequestError || error instanceof TypeError) throw error;
+      if (error instanceof ApiRequestError) throw error;
       if (controller.signal.aborted) {
         throw new ApiRequestError("The AI request was cancelled or timed out.", {
           code: signal?.aborted ? "API_REQUEST_CANCELLED" : "API_REQUEST_TIMEOUT",
