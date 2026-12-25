@@ -314,6 +314,7 @@ export function createUiModule() {
       root.addEventListener("submit", handleSubmit);
       root.addEventListener("change", handleInput);
       root.addEventListener("input", handleInput);
+      refreshModels();
     }
   };
 }
