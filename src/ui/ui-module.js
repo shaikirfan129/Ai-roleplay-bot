@@ -246,7 +246,13 @@ export function createUiModule() {
     const target = event.target instanceof Element ? event.target : event.target.parentElement;
     if (!target) return;
 
-    const providerOption = target.closest("[data-provider-id]");\n    if (providerOption) {\n      providerManager?.select(providerOption.dataset.providerId).then(() => { providerMessage = "Provider selection saved."; render(); }).catch((error) => { providerMessage = error.message; render(); });\n      return;\n    }\n\n    const modelOption = target.closest("[data-model-id]");
+    const providerOption = target.closest("[data-provider-id]");
+    if (providerOption) {
+      providerManager?.select(providerOption.dataset.providerId).then(() => { providerMessage = "Provider selection saved."; render(); }).catch((error) => { providerMessage = error.message; render(); });
+      return;
+    }
+
+    const modelOption = target.closest("[data-model-id]");
     if (modelOption) {
       selectModel(modelOption.dataset.modelId);
       return;
@@ -324,7 +330,8 @@ export function createUiModule() {
     init({ router: appRouter, app }) {
       router = appRouter;
       accountActivation = app?.accountActivation || null;
-      modelManager = app?.modelManager || null;\n      providerManager = app?.providerManager || null;
+      modelManager = app?.modelManager || null;
+      providerManager = app?.providerManager || null;
       root = document.querySelector("#app-root");
       if (!root) throw new Error("RoleForge app root was not found.");
 
