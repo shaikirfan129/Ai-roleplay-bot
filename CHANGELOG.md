@@ -1,3 +1,12 @@
+## Unreleased — Module 05 Settings navigation correction
+
+- Reworked Settings into a landing page with separate OpenRouter API and Model Manager pages.
+- Added back navigation from both pages while preserving the five-item bottom navigation.
+- Fixed the dedicated Model Manager page renderer and updated Chromium acceptance coverage for page separation.
+- Merged PR #13 as `d947f2492952747052a37137d60601f784e1bfb5`.
+- PR acceptance CI 51760886699 and post-merge main CI 51761163174 passed; GitHub Pages deployment 51761163177 succeeded.
+- User confirmed the deployed Settings layout works on Android.
+
 ## Unreleased — Module 05 Model Manager
 
 - Added the public OpenRouter chat-model catalogue for chat-completion-capable models, without requiring an API key or generating a completion.
