@@ -337,3 +337,16 @@ button { cursor: pointer; }
 .settings-chevron { color: var(--accent); font-size: 25px; }
 .page-back { margin-bottom: 18px; padding: 8px 0; border: 0; background: transparent; color: var(--accent); font-weight: 650; }
 .simple-page-content > .model-manager-card { width: min(100%, 720px); margin-top: 20px; }
+
+
+.provider-manager-card { margin-top: 22px; padding: 20px; border: 1px solid var(--border); border-radius: 18px; background: #102033; }
+.provider-manager-card h2 { margin: 0 0 14px; font-size: 20px; }
+.provider-option { width: 100%; display: grid; gap: 7px; margin: 10px 0; padding: 16px; text-align: left; border: 1px solid var(--border); border-radius: 13px; background: #0b1928; color: var(--text); }
+.provider-option strong { font-size: 15px; }
+.provider-option span, .provider-disclaimer, .provider-status, .provider-feedback { color: var(--muted); line-height: 1.5; }
+.provider-option.is-selected { border-color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+.provider-endpoint-form { display: grid; gap: 10px; margin-top: 18px; }
+.provider-endpoint-form label { font-weight: 700; }
+.provider-endpoint-form input { width: 100%; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #071522; color: var(--text); }
+.provider-disclaimer { margin: 0; font-size: 12px; }
+.provider-status, .provider-feedback { margin-top: 16px; padding: 12px; border-radius: 10px; background: #0b1928; }
