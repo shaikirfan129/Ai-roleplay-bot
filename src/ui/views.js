@@ -141,7 +141,7 @@ export function renderAccountPage(accountStatus = { active: false, label: "" }, 
     : '<form class="account-key-form" data-account-form><label for="openrouter-key">OpenRouter API key</label><div class="account-key-field"><input id="openrouter-key" name="apiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-or-v1-…" required><button type="button" data-action="toggle-key-visibility" aria-label="Show API key">Show</button></div><button class="account-primary" type="submit">Validate &amp; activate</button></form>';
   return [
     '<main class="simple-page"><header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>',
-    '<section class="simple-page-content"><h1>Settings</h1><p>Manage your RoleForge preferences and account here.</p>',
+    '<section class="simple-page-content"><button class="page-back" type="button" data-action="settings">← Settings</button><h1>OpenRouter API</h1><p>Connect and manage your API key.</p>',
     '<section class="account-card" aria-labelledby="account-title"><h2 id="account-title">OpenRouter API</h2>',
     '<p>Connect your own OpenRouter key to enable future AI features.</p>',
     '<p class="account-security-note">Your key stays in memory for this page session only. It is not saved to browser storage and must be entered again after a reload. A key is still accessible to the running browser while active.</p>',
@@ -164,6 +164,18 @@ export function renderSettingsPage() {
             <span class="settings-link-icon" aria-hidden="true">✧</span><span><strong>Model Manager</strong><small>Browse, search and select AI models.</small></span><span class="settings-chevron" aria-hidden="true">›</span>
           </button>
         </div>
+      </section>
+    </main>`;
+}
+
+export function renderModelManagerPage(modelState = {}) {
+  return `
+    <main class="simple-page">
+      <header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>
+      <section class="simple-page-content">
+        <button class="page-back" type="button" data-action="settings">← Settings</button>
+        <h1>Model Manager</h1><p>Browse chat models and choose your preferred model.</p>
+        ${renderModelManager(modelState)}
       </section>
     </main>`;
 }
