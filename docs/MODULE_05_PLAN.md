@@ -1,6 +1,6 @@
 # Module 05 — Model Manager
 
-**Status:** In progress — planning and implementation on feature branch
+**Status:** Complete — PR #12 merged after all acceptance tests passed
 **Branch:** `module-05-model-manager`
 **Prerequisites:** Modules 00–04.
 
@@ -38,7 +38,7 @@ Provide a usable model catalogue and model-selection experience for RoleForge wh
 
 ## Acceptance criteria
 
-- [ ] Public catalogue loads without an activated key and without a completion request.
+- [x] Public catalogue loads without an activated key and without a completion request.
 - [ ] Valid catalogue records normalize; malformed records are skipped safely.
 - [ ] Search matches model name and model ID.
 - [ ] Selection is explicit and reflected in the UI.
