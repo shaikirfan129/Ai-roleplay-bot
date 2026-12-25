@@ -225,6 +225,8 @@ export function createUiModule() {
       page = renderAccountPage(accountActivation?.status || { active: false, label: "" }, accountMessage);
     } else if (screen === "modelManager") {
       page = renderModelManagerPage(getModelViewState());
+    } else if (screen === "providerManager") {
+      page = renderProviderManagerPage({ configuration: providerManager?.configuration, message: providerMessage });
     } else {
       page = renderSimplePage(screen);
     }
