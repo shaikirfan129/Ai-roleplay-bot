@@ -1,4 +1,8 @@
-## 0.5.0 — Module 03 API foundation (in progress)
+## 0.5.0 — Module 03 API foundation
+
+- Completed and squash-merged PR #10 as `c4299fc69e01f7b0e8cc424b4d7533c74f538af7` after automated acceptance passed.
+- Added request validation for HTTPS endpoints and generation parameters, caller cancellation and timeout handling, safe normalized errors, and protection against overriding authorization headers.
+- CI passed mocked API tests alongside existing browser navigation and storage persistence tests.
 
 - Added a provider-independent Fetch client with OpenRouter-compatible chat completions.
 - Added runtime-only credential injection, request validation and normalized completion responses.
