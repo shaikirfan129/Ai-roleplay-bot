@@ -4,7 +4,7 @@
 
 **Repository:** https://github.com/shaikirfan129/Ai-roleplay-bot  
 **Live app:** https://shaikirfan129.github.io/Ai-roleplay-bot/  
-**Last checkpoint:** 2026-12-25
+**Last checkpoint:** 2026-12-26
 
 ## Instructions for the next chat
 
@@ -95,7 +95,7 @@ Automated tests cover:
 - Static-PWA warning remains: the active key is accessible to the running browser and page scripts. This is not secure server-side secret storage.
 - Physical Android Chrome smoke test after this merge remains pending user confirmation.
 
-Module 05 is now complete; see the verified Module 05 section below. The next task is Module 06 — Provider Manager.
+Modules 05 and 06 are complete; see the verified sections below. The next task is Module 07 — Normal Chat Engine.
 
 ## Completed module — Module 05 Model Manager
 
@@ -116,7 +116,7 @@ Module 05 is now complete; see the verified Module 05 section below. The next ta
 - Successful GitHub Pages deployment: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51761163177.
 - User confirmed the redesigned Settings pages work on Android. This is a user-confirmed physical-device smoke test of the deployed Settings redesign.
 
-**Next task: Module 06 — Provider Manager.** Preserve the model manager and account/API interfaces. Do not begin normal chat or roleplay engines (Modules 07–08) prematurely.
+**Next task: Module 07 — Normal Chat Engine.** Preserve the provider manager, model manager and account/API interfaces. Do not begin the Roleplay Engine (Module 08) prematurely.
 
 ## Development rules
 
@@ -140,3 +140,21 @@ python -m http.server 4173
 ```
 
 Open http://localhost:4173 for local browser testing.
+
+
+## Completed module — Module 06 Provider Manager
+
+- PR #14: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/14
+- Feature branch: `module-06-provider-manager`.
+- Final tested feature head: `14199c5da428e36af301431bb84737368125486d`.
+- Squash merge commit: `1b8f90ee41afbeb666d0033702f722c9ebcf432f`.
+- Passing acceptance CI run #105: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51805952162.
+- Syntax checks passed; all 67 automated tests passed (67 passed, 0 failed). Real Chromium acceptance covered provider selection, endpoint save, persistence after reload and page errors.
+- OpenRouter remains the default provider. Provider Manager is exposed as `app.providerManager` and stores selected provider plus non-secret endpoint configuration through IndexedDB.
+- Credentials are not stored by Provider Manager. Existing Module 04 OpenRouter activation remains the only activated credential path.
+- Custom OpenAI-compatible endpoint setup is configuration-only. Custom credential activation and generation through arbitrary custom providers are not implemented; the UI labels this limitation.
+- No live completion or paid API request was made.
+- Physical Android-device smoke test for this release remains pending user confirmation.
+- Module plan: [docs/MODULE_06_PLAN.md](./docs/MODULE_06_PLAN.md).
+
+**Current next task: Module 07 — Normal Chat Engine.** Before coding, inspect the merged main branch and Module 03 API, Module 04 activation, Module 05 model manager and Module 06 provider manager contracts. Keep changes incremental and add mocked unit/Chromium acceptance tests. Do not claim the custom provider can generate until credential activation and the request path are implemented and tested.
