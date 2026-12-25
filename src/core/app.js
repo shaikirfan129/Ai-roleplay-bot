@@ -4,6 +4,7 @@ import { createModuleRegistry } from "./module-registry.js";
 import { createRouter } from "./router.js";
 import { createStorageModule } from "../storage/storage-module.js";
 import { createApiModule } from "../api/api-module.js";
+import { createAccountModule } from "../account/account-module.js";
 import { createUiModule } from "../ui/ui-module.js";
 
 let appInstance = null;
@@ -14,9 +15,11 @@ export function createApp({ config: configOverrides = {}, storage: storageOption
   const router = createRouter({ defaultRoute: config.defaultRoute, basePath: config.basePath });
   let storageService = null;
   let apiClient = null;
+  let accountActivation = null;
 
   modules.register(createStorageModule(storageOptions));
   modules.register(createApiModule(apiOptions));
+  modules.register(createAccountModule());
   modules.register(createUiModule());
   let started = false;
 
@@ -26,6 +29,8 @@ export function createApp({ config: configOverrides = {}, storage: storageOption
     router,
     get storage() { return storageService; },
     get apiClient() { return apiClient; },
+    get accountActivation() { return accountActivation; },
+    setAccountActivation(service) { accountActivation = service; },
     setApiClient(client) { apiClient = client; },
     setStorage(service) { storageService = service; },
     get started() { return started; },
