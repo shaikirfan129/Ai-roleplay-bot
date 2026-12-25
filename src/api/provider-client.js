@@ -34,6 +34,9 @@ export function createProviderClient({
   if (typeof fetchImpl !== "function") {
     throw new TypeError("A Fetch-compatible implementation is required.");
   }
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new TypeError("Request timeout must be a positive finite number.");
+  }
 
   async function createChatCompletion({
     apiKey,
@@ -48,6 +51,17 @@ export function createProviderClient({
     const key = requireText(apiKey, "API key");
     const selectedModel = requireText(model, "Model");
     const url = requireText(endpoint, "Provider endpoint");
+    let parsedEndpoint;
+    try { parsedEndpoint = new URL(url); } catch {
+      throw new TypeError("Provider endpoint must be a valid HTTPS URL.");
+    }
+    if (parsedEndpoint.protocol !== "https:" &&
+        !(parsedEndpoint.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsedEndpoint.hostname))) {
+      throw new TypeError("Provider endpoint must use HTTPS (HTTP is allowed only for localhost testing).");
+    }
+    if (!headers || typeof headers !== "object" || Array.isArray(headers)) {
+      throw new TypeError("Additional headers must be an object.");
+    }
     const conversation = validateMessages(messages);
 
     const body = { model: selectedModel, messages: conversation };
@@ -64,9 +78,9 @@ export function createProviderClient({
       const response = await fetchImpl(url, {
         method: "POST",
         headers: {
+          ...headers,
           "Content-Type": "application/json",
-          Authorization: `Bearer ${key}`,
-          ...headers
+          Authorization: `Bearer ${key}`
         },
         body: JSON.stringify(body),
         signal: controller.signal
