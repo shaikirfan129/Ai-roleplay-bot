@@ -28,8 +28,18 @@ before(async () => {
         response.writeHead(403).end("Forbidden");
         return;
       }
-      const body = await readFile(filePath);
-      response.writeHead(200, { "content-type": mimeTypes[extname(filePath)] || "application/octet-stream" });
+      let body;
+      let servedPath = filePath;
+      try {
+        body = await readFile(filePath);
+      } catch (error) {
+        // The client-side router owns application routes. On reload, serve the
+        // app shell for non-file routes just as the production host must.
+        if (error?.code !== "ENOENT" || extname(pathname)) throw error;
+        servedPath = resolve(root, "index.html");
+        body = await readFile(servedPath);
+      }
+      response.writeHead(200, { "content-type": mimeTypes[extname(servedPath)] || "application/octet-stream" });
       response.end(body);
     } catch {
       response.writeHead(404).end("Not found");
