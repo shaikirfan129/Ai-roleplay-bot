@@ -1,3 +1,13 @@
+## Unreleased — Module 05 Model Manager
+
+- Added the public OpenRouter chat-model catalogue for chat-completion-capable models, without requiring an API key or generating a completion.
+- Added normalized model metadata, search by name/ID, context and modality details, and pricing display where supplied.
+- Added explicit preferred-model selection persisted as a model ID only in existing IndexedDB settings.
+- Added model manager settings UI, safe loading/error/empty states and refresh controls.
+- Added model catalogue/service unit tests and Chromium selection/search/reload acceptance coverage.
+- Merged PR #12 as `3e0f74b34793aa166c2f125aeba2f98e80723b86`; CI run 51743951714 passed all 58 tests.
+- Updated the service-worker shell cache to v10.
+
 ## Unreleased — Module 04 Account & API Activation
 
 - Added OpenRouter key validation through the non-generation `GET /api/v1/key` endpoint.
