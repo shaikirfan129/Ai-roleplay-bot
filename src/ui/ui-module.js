@@ -1,4 +1,4 @@
-import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderSettingsPage, renderAccountPage, renderModelManager, renderModelManagerPage } from "./views.js";
+import { renderHome, renderChat, renderCharacterPanel, renderNavigation, renderSimplePage, renderSettingsPage, renderAccountPage, renderModelManager, renderModelManagerPage, renderProviderManagerPage } from "./views.js";
 
 const ROUTES = {
   home: "/",
@@ -8,7 +8,8 @@ const ROUTES = {
   groupChat: "/group-chat",
   settings: "/settings",
   accountApi: "/settings/api",
-  modelManager: "/settings/models"
+  modelManager: "/settings/models",
+  providerManager: "/settings/providers"
 };
 
 export function createUiModule() {
@@ -27,6 +28,8 @@ export function createUiModule() {
   let accountActivation = null;
   let accountMessage = "";
   let modelManager = null;
+  let providerManager = null;
+  let providerMessage = "";
   let modelLoading = false;
   let modelError = "";
   let modelQuery = "";
@@ -104,6 +107,14 @@ export function createUiModule() {
   }
 
   async function handleSubmit(event) {
+    if (event.target && typeof event.target.matches === "function" && event.target.matches("[data-provider-form]")) {
+      event.preventDefault();
+      const endpoint = new FormData(event.target).get("endpoint");
+      try { await providerManager.setCustomEndpoint(endpoint); providerMessage = "Custom endpoint saved. Credential activation is not yet supported."; }
+      catch (error) { providerMessage = error.message || "Could not save provider endpoint."; }
+      render();
+      return;
+    }
     if (event.target && typeof event.target.matches === "function" && event.target.matches("[data-account-form]")) {
       event.preventDefault();
       const input = root.querySelector("#openrouter-key");
@@ -214,6 +225,8 @@ export function createUiModule() {
       page = renderAccountPage(accountActivation?.status || { active: false, label: "" }, accountMessage);
     } else if (screen === "modelManager") {
       page = renderModelManagerPage(getModelViewState());
+    } else if (screen === "providerManager") {
+      page = renderProviderManagerPage({ configuration: providerManager?.configuration, message: providerMessage });
     } else {
       page = renderSimplePage(screen);
     }
@@ -234,6 +247,12 @@ export function createUiModule() {
   function handleClick(event) {
     const target = event.target instanceof Element ? event.target : event.target.parentElement;
     if (!target) return;
+
+    const providerOption = target.closest("[data-provider-id]");
+    if (providerOption) {
+      providerManager?.select(providerOption.dataset.providerId).then(() => { providerMessage = "Provider selection saved."; render(); }).catch((error) => { providerMessage = error.message; render(); });
+      return;
+    }
 
     const modelOption = target.closest("[data-model-id]");
     if (modelOption) {
@@ -314,6 +333,7 @@ export function createUiModule() {
       router = appRouter;
       accountActivation = app?.accountActivation || null;
       modelManager = app?.modelManager || null;
+      providerManager = app?.providerManager || null;
       root = document.querySelector("#app-root");
       if (!root) throw new Error("RoleForge app root was not found.");
 

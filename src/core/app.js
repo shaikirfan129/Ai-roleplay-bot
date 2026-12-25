@@ -6,6 +6,7 @@ import { createStorageModule } from "../storage/storage-module.js";
 import { createApiModule } from "../api/api-module.js";
 import { createAccountModule } from "../account/account-module.js";
 import { createModelModule } from "../models/model-module.js";
+import { createProviderModule } from "../providers/provider-module.js";
 import { createUiModule } from "../ui/ui-module.js";
 
 let appInstance = null;
@@ -18,11 +19,13 @@ export function createApp({ config: configOverrides = {}, storage: storageOption
   let apiClient = null;
   let accountActivation = null;
   let modelManager = null;
+  let providerManager = null;
 
   modules.register(createStorageModule(storageOptions));
   modules.register(createApiModule(apiOptions));
   modules.register(createAccountModule());
   modules.register(createModelModule());
+  modules.register(createProviderModule());
   modules.register(createUiModule());
   let started = false;
 
@@ -34,8 +37,10 @@ export function createApp({ config: configOverrides = {}, storage: storageOption
     get apiClient() { return apiClient; },
     get accountActivation() { return accountActivation; },
     get modelManager() { return modelManager; },
+    get providerManager() { return providerManager; },
     setAccountActivation(service) { accountActivation = service; },
     setModelManager(service) { modelManager = service; },
+    setProviderManager(service) { providerManager = service; },
     setApiClient(client) { apiClient = client; },
     setStorage(service) { storageService = service; },
     get started() { return started; },
