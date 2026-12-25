@@ -4,11 +4,13 @@ Last updated: 2026-12-25
 
 ## Current milestone
 
-**Module 03 — Backend & API System**
+**Module 05 — Model Manager**
 
 Module 02: Complete — PR #9 merged. Automated Chromium acceptance passed, and the user confirmed the deployed PWA works on Android.
 
-Module 03: Complete — PR #10 squash-merged as `c4299fc69e01f7b0e8cc424b4d7533c74f538af7`. Latest CI run [51691487644](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51691487644) passed Chromium installation, syntax checks, and the full Node test suite. Android Chrome smoke test after this merge is pending user confirmation. See [Module 03 plan](./docs/MODULE_03_PLAN.md).
+Module 03: Complete — PR #10 merged as `c4299fc69e01f7b0e8cc424b4d7533c74f538af7`; automated acceptance passed.
+
+Module 04: Complete — PR #11 squash-merged as `63f700ec77d6600f37b95d10fc94ed46f83c393a`. Acceptance CI [51695854786](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51695854786) passed all 51 tests (51 passed, 0 failed), including real Chromium account activation, key non-persistence and reload behavior. Physical Android Chrome smoke test after this merge remains pending. See [Module 04 plan](./docs/MODULE_04_PLAN.md).
 
 ### Module 01 — UI System
 
@@ -71,8 +73,8 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 | 01 | UI System | Complete — UI implemented, merged, deployed and visually checked on Android |
 | 02 | Storage System | Complete — merged, automated acceptance passed, deployed app confirmed working by user on Android |
 | 03 | Backend & API | Complete — PR #10 merged; CI and automated acceptance passed; post-merge Android smoke test pending |
-| 04 | Account & API Activation | Next — runtime credential activation; do not persist secrets in IndexedDB |
-| 05 | Model Manager | Planned |
+| 04 | Account & API Activation | Complete — PR #11 merged; 51 automated tests passed; Android smoke test pending |
+| 05 | Model Manager | Next — consume the active account credential through `app.accountActivation` and Module 03 API client |
 | 06 | Provider Manager | Planned |
 | 07 | Normal Chat Engine | Planned |
 | 08 | Roleplay Engine | Planned |
