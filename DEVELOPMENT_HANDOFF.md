@@ -95,7 +95,7 @@ Automated tests cover:
 - Static-PWA warning remains: the active key is accessible to the running browser and page scripts. This is not secure server-side secret storage.
 - Physical Android Chrome smoke test after this merge remains pending user confirmation.
 
-**Next task: Module 05 — Model Manager.** Preserve the completed account activation and API client interfaces. Do not add provider management UI (Module 06) or chat engines (Modules 07–08) prematurely.
+Module 05 is now complete; see the verified Module 05 section below. The next task is Module 06 — Provider Manager.
 
 ## Completed module — Module 05 Model Manager
 
