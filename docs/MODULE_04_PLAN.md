@@ -1,6 +1,6 @@
 # Module 04 — Account & API Activation
 
-**Status:** In progress — planning and acceptance baseline
+**Status:** Complete — automated acceptance passed; PR merge pending
 **Branch:** `module-04-account-api-activation`
 **Prerequisites:** Modules 00–03.
 
@@ -42,7 +42,7 @@ Therefore this module uses **session-only credential storage in memory**:
 
 ## Acceptance criteria
 
-- [ ] Settings contains an Account/API Activation section consistent with the existing mobile UI.
+- [x] Settings contains an Account/API Activation section consistent with the existing mobile UI.
 - [ ] User can enter, reveal/hide, activate and deactivate an OpenRouter key.
 - [ ] Key validation uses an authentication/key endpoint and does not generate a completion.
 - [ ] Invalid credentials and network/provider failures produce safe, useful status messages.
@@ -64,6 +64,16 @@ Therefore this module uses **session-only credential storage in memory**:
 - Extend the existing Settings view with Account/API Activation UI.
 - Add focused unit and browser tests.
 - Update the service-worker shell cache version for new files.
+
+## Acceptance and verification record
+
+- PR #11: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/11
+- Passing CI run: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51695854786
+- Tested head: `b2fbdc14bbad64fb21d222534aad0c52d8385974`.
+- CI passed Chromium installation, JavaScript syntax checks, and all 51 Node/Chromium tests (51 passed, 0 failed).
+- Real Chromium verified account activation with a mocked OpenRouter key-info response, masking/removal of the input after activation, no key in local/session storage, deactivation, and fresh-session behavior after reload.
+- No real API key or model-generation request was used.
+- Physical Android Chrome smoke test after deployment remains a user verification step; headless Chromium does not replace it.
 
 ## Security note for users
 
