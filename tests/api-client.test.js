@@ -95,3 +95,80 @@ test("API module exposes a provider client without persisting credentials", () =
   module.init({ app });
   assert.equal(typeof app.apiClient.createChatCompletion, "function");
 });
+
+
+test("additional headers cannot override authorization or content type", async () => {
+  let sentHeaders;
+  const client = createProviderClient({
+    fetchImpl: async (_url, options) => {
+      sentHeaders = options.headers;
+      return response({ choices: [{ message: { content: "ok" } }] });
+    }
+  });
+  await client.createChatCompletion({
+    apiKey: "actual-key",
+    model: "m",
+    messages: [{ role: "user", content: "x" }],
+    headers: { Authorization: "Bearer injected", "Content-Type": "text/plain", "X-Title": "RoleForge" }
+  });
+  assert.equal(sentHeaders.Authorization, "Bearer actual-key");
+  assert.equal(sentHeaders["Content-Type"], "application/json");
+  assert.equal(sentHeaders["X-Title"], "RoleForge");
+});
+
+test("rejects insecure remote endpoints and invalid timeout configuration", () => {
+  assert.throws(() => createProviderClient({ timeoutMs: 0 }), /positive finite number/);
+  const client = createProviderClient({ fetchImpl: async () => response({}) });
+  return assert.rejects(
+    client.createChatCompletion({
+      apiKey: "k", model: "m", endpoint: "http://remote.example/api",
+      messages: [{ role: "user", content: "x" }]
+    }),
+    /HTTPS/
+  );
+});
+
+test("provider server errors and malformed success responses are normalized", async () => {
+  const unavailable = createProviderClient({
+    fetchImpl: async () => response({}, { status: 503, ok: false })
+  });
+  await assert.rejects(
+    unavailable.createChatCompletion({ apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }] }),
+    (error) => error.code === "API_PROVIDER_UNAVAILABLE" && error.retryable
+  );
+
+  const malformed = createProviderClient({ fetchImpl: async () => response({ choices: [] }) });
+  await assert.rejects(
+    malformed.createChatCompletion({ apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }] }),
+    (error) => error.code === "API_INVALID_RESPONSE"
+  );
+});
+
+test("caller cancellation and request timeout are distinguished", async () => {
+  const pendingFetch = (_url, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+  const client = createProviderClient({ fetchImpl: pendingFetch, timeoutMs: 1000 });
+  const aborter = new AbortController();
+  const cancelled = client.createChatCompletion({
+    apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }], signal: aborter.signal
+  });
+  aborter.abort();
+  await assert.rejects(cancelled, (error) => error.code === "API_REQUEST_CANCELLED");
+
+  const fastTimeout = createProviderClient({ fetchImpl: pendingFetch, timeoutMs: 10 });
+  await assert.rejects(
+    fastTimeout.createChatCompletion({ apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }] }),
+    (error) => error.code === "API_REQUEST_TIMEOUT"
+  );
+});
+
+test("successful HTTP response with invalid JSON becomes a typed error", async () => {
+  const client = createProviderClient({
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => { throw new Error("bad json"); } })
+  });
+  await assert.rejects(
+    client.createChatCompletion({ apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }] }),
+    (error) => error.code === "API_INVALID_RESPONSE"
+  );
+});
