@@ -209,7 +209,11 @@ export function createUiModule() {
         active: roleplayStep === "active"
       });
     } else if (screen === "settings") {
-      page = renderAccountPage(accountActivation?.status || { active: false, label: "" }, accountMessage, getModelViewState());
+      page = renderSettingsPage();
+    } else if (screen === "accountApi") {
+      page = renderAccountPage(accountActivation?.status || { active: false, label: "" }, accountMessage);
+    } else if (screen === "modelManager") {
+      page = renderModelManagerPage(getModelViewState());
     } else {
       page = renderSimplePage(screen);
     }
