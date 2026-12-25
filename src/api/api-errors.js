@@ -10,10 +10,6 @@ export class ApiRequestError extends Error {
 
 export function createApiError(response, payload = {}) {
   const status = Number(response?.status) || 0;
-  const providerMessage = typeof payload?.error?.message === "string"
-    ? payload.error.message
-    : "";
-
   if (status === 401 || status === 403) {
     return new ApiRequestError("The provider rejected the API credentials or access.", {
       code: "API_AUTHENTICATION_FAILED", status
@@ -30,7 +26,7 @@ export function createApiError(response, payload = {}) {
     });
   }
   if (status >= 400) {
-    return new ApiRequestError(providerMessage || "The AI provider rejected the request.", {
+    return new ApiRequestError("The AI provider rejected the request.", {
       code: "API_PROVIDER_REJECTED_REQUEST", status
     });
   }
