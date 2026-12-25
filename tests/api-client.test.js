@@ -172,3 +172,25 @@ test("successful HTTP response with invalid JSON becomes a typed error", async (
     (error) => error.code === "API_INVALID_RESPONSE"
   );
 });
+
+
+test("generation parameters are validated before network access", async () => {
+  let calls = 0;
+  const client = createProviderClient({ fetchImpl: async () => { calls += 1; return response({}); } });
+  const base = { apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }] };
+  await assert.rejects(client.createChatCompletion({ ...base, temperature: 2.1 }), /Temperature/);
+  await assert.rejects(client.createChatCompletion({ ...base, maxTokens: 0 }), /Maximum tokens/);
+  await assert.rejects(client.createChatCompletion({ ...base, maxTokens: 1.5 }), /Maximum tokens/);
+  assert.equal(calls, 0);
+});
+
+test("provider error body is not exposed to the caller", async () => {
+  const client = createProviderClient({
+    fetchImpl: async () => response({ error: { message: "sensitive-provider-detail" } }, { status: 400, ok: false })
+  });
+  await assert.rejects(
+    client.createChatCompletion({ apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }] }),
+    (error) => error.code === "API_PROVIDER_REJECTED_REQUEST" &&
+      !error.message.includes("sensitive-provider-detail")
+  );
+});
