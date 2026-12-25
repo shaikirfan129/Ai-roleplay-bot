@@ -107,9 +107,14 @@ Automated tests cover:
 - Added model normalization and safe handling of missing metadata, search by name/model ID, and display of context, input/output modalities and pricing where supplied.
 - Added explicit selection and persistence of only the selected model ID through the existing IndexedDB settings API.
 - Exposed the service as `app.modelManager`; preserved `app.accountActivation`, `app.apiClient`, existing settings/account controls and five-tab navigation.
-- Updated the service-worker shell cache to v10.
+- Updated the service-worker shell cache to v10 for the original Module 05 release.
 - No API key was used by the model catalogue and no paid model-generation request was made.
-- Physical Android Chrome smoke test of this new deployed build remains pending user confirmation.
+- **Settings UI correction completed after Android verification:** PR #13 (https://github.com/shaikirfan129/Ai-roleplay-bot/pull/13) was squash-merged as `d947f2492952747052a37137d60601f784e1bfb5`. Settings is now a landing page with separate OpenRouter API and Model Manager destinations. Each opens its own page and has a back-to-Settings control; the five-tab bottom navigation remains unchanged.
+- Fixed the dedicated Model Manager page renderer/import and updated browser acceptance tests to exercise the separate destinations.
+- Passing PR CI: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51760886699.
+- Passing main CI after merge: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51761163174.
+- Successful GitHub Pages deployment: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51761163177.
+- User confirmed the redesigned Settings pages work on Android. This is a user-confirmed physical-device smoke test of the deployed Settings redesign.
 
 **Next task: Module 06 — Provider Manager.** Preserve the model manager and account/API interfaces. Do not begin normal chat or roleplay engines (Modules 07–08) prematurely.
 
