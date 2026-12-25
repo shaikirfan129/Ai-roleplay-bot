@@ -31,7 +31,7 @@ RoleForge is a standalone, mobile-first AI chat and roleplay PWA built with nati
 
 ### Module 02 — Storage System: IMPLEMENTED AND AUTOMATED ACCEPTANCE PASSED
 
-**Status:** PR #9 merged into main. IndexedDB foundation and automated acceptance checks passed. Android Chrome device smoke test and post-merge deployment verification remain outstanding; do not claim those were completed.
+**Status:** PR #9 merged into main. IndexedDB foundation and automated acceptance checks passed. The user opened the deployed PWA on Android and confirmed it was working.
 
 - PR: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/9
 - Squash merge commit: `eb2e684b06c0159ffd9f84a6fbd7addd90e1083f`
@@ -73,14 +73,16 @@ Automated tests cover:
 
 ## Next task
 
-**Module 03 — Backend & API** is the next planned module, but first perform the remaining Module 02 post-merge checks:
+**Module 03 — Backend & API is now in progress** on `module-03-backend-api`.
 
-1. Verify the GitHub Pages deployment resulting from the merge and smoke-test the deployed app.
-2. Open the deployed app in Android Chrome and verify the existing screens/navigation and basic storage initialization.
-3. Record those results here and in `PROJECT_STATUS.md`.
-4. Do not wire UI workflows to storage unless that work is explicitly scoped to the next module/approved task.
+- Plan and acceptance criteria: `docs/MODULE_03_PLAN.md`.
+- Initial provider-independent Fetch client supports OpenRouter-compatible chat completions.
+- API service is registered as `app.apiClient`; UI does not call it yet.
+- Credentials are injected at request time only; this module does not persist keys.
+- No automatic retries or paid model fallback.
+- Automated tests and CI acceptance are pending.
 
-After those checks, begin Module 03 — Backend & API according to the official roadmap. Do not treat planned work as complete.
+Continue Module 03 only. Do not begin account/key activation, model manager, provider manager, or chat engines early.
 
 ## Development rules
 

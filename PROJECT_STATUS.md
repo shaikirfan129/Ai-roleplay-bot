@@ -4,9 +4,11 @@ Last updated: 2026-12-25
 
 ## Current milestone
 
-**Module 02 — Storage System**
+**Module 03 — Backend & API System**
 
-Status: Implemented and merged — PR #9 squash-merged as `eb2e684b06c0159ffd9f84a6fbd7addd90e1083f`. GitHub Actions run [51687464217](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51687464217) passed all checks, including headless Chromium browser acceptance. Android Chrome device smoke test and post-merge GitHub Pages deployment verification remain pending.
+Module 02: Complete — PR #9 merged. Automated Chromium acceptance passed, and the user confirmed the deployed PWA works on Android.
+
+Module 03: In progress on `module-03-backend-api`. Initial provider-independent API client and app service registration are implemented; acceptance testing is pending. See [Module 03 plan](./docs/MODULE_03_PLAN.md).
 
 ### Module 01 — UI System
 
@@ -68,7 +70,7 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 | 00 | Core App | Implemented — verification in progress |
 | 01 | UI System | Complete — UI implemented, merged, deployed and visually checked on Android |
 | 02 | Storage System | Implemented and merged — automated Node and headless Chromium acceptance passed; Android/deployment smoke checks pending |
-| 03 | Backend & API | Planned |
+| 03 | Backend & API | In progress — provider client and app service foundation on feature branch |
 | 04 | Account & API Activation | Planned |
 | 05 | Model Manager | Planned |
 | 06 | Provider Manager | Planned |

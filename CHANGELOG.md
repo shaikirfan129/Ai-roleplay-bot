@@ -1,3 +1,12 @@
+## 0.5.0 — Module 03 API foundation (in progress)
+
+- Added a provider-independent Fetch client with OpenRouter-compatible chat completions.
+- Added runtime-only credential injection, request validation and normalized completion responses.
+- Added typed authentication, rate-limit, provider, network and response errors; no automatic retries.
+- Registered the API service as `app.apiClient` for future chat engines.
+- Added mocked-fetch tests and Module 03 scope/acceptance documentation.
+- Bumped the service-worker shell cache to v8.
+
 ## 0.4.0 — Module 02 storage foundation
 
 - Merged PR #9 as `eb2e684b06c0159ffd9f84a6fbd7addd90e1083f` after all CI checks passed.

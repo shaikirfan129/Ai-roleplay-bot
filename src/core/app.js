@@ -3,17 +3,20 @@ import { reportError } from "./errors.js";
 import { createModuleRegistry } from "./module-registry.js";
 import { createRouter } from "./router.js";
 import { createStorageModule } from "../storage/storage-module.js";
+import { createApiModule } from "../api/api-module.js";
 import { createUiModule } from "../ui/ui-module.js";
 
 let appInstance = null;
 
-export function createApp({ config: configOverrides = {}, storage: storageOptions = {} } = {}) {
+export function createApp({ config: configOverrides = {}, storage: storageOptions = {}, api: apiOptions = {} } = {}) {
   const config = loadConfig(configOverrides);
   const modules = createModuleRegistry();
   const router = createRouter({ defaultRoute: config.defaultRoute, basePath: config.basePath });
   let storageService = null;
+  let apiClient = null;
 
   modules.register(createStorageModule(storageOptions));
+  modules.register(createApiModule(apiOptions));
   modules.register(createUiModule());
   let started = false;
 
@@ -22,6 +25,8 @@ export function createApp({ config: configOverrides = {}, storage: storageOption
     modules,
     router,
     get storage() { return storageService; },
+    get apiClient() { return apiClient; },
+    setApiClient(client) { apiClient = client; },
     setStorage(service) { storageService = service; },
     get started() { return started; },
     async start() {
