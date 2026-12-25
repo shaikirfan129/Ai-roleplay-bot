@@ -74,8 +74,8 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 | 02 | Storage System | Complete — merged, automated acceptance passed, deployed app confirmed working by user on Android |
 | 03 | Backend & API | Complete — PR #10 merged; CI and automated acceptance passed; post-merge Android smoke test pending |
 | 04 | Account & API Activation | Complete — PR #11 merged; 51 automated tests passed; Android smoke test pending |
-| 05 | Model Manager | Next — consume the active account credential through `app.accountActivation` and Module 03 API client |
-| 06 | Provider Manager | Planned |
+| 05 | Model Manager | Complete — PR #12 merged; follow-up Settings subpage redesign PR #13 merged, CI and Pages deployment passed, user confirmed Android behavior |
+| 06 | Provider Manager | Next |
 | 07 | Normal Chat Engine | Planned |
 | 08 | Roleplay Engine | Planned |
 | 09 | Conversation Manager | Planned |
@@ -101,3 +101,15 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 - Check imports, paths, module connections, syntax and tests after changes.
 - Preserve working code and verify replacements before removing legacy code.
 - Never commit API keys, tokens or production secrets.
+
+
+## Module 05 Settings redesign — verified
+
+- PR #13: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/13
+- Squash merge: `d947f2492952747052a37137d60601f784e1bfb5`
+- Passing PR acceptance CI: [51760886699](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51760886699)
+- Passing post-merge main CI: [51761163174](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51761163174)
+- Successful GitHub Pages deployment: [51761163177](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51761163177)
+- Settings is a landing page with separate OpenRouter API and Model Manager pages. Both have back navigation; the existing five-tab bottom navigation is preserved.
+- User confirmed the deployed layout works on Android.
+- Live app: https://shaikirfan129.github.io/Ai-roleplay-bot/
