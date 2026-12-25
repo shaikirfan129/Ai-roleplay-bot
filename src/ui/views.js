@@ -113,10 +113,11 @@ export function renderModelManager(modelState = {}) {
   else results = (modelState.filteredModels || []).map((model) => {
     const active = model.id === modelState.selectedId;
     const context = model.contextLength === null ? "Context not listed" : model.contextLength.toLocaleString("en-US") + " token context";
-    const inputs = model.inputModalities.length ? model.inputModalities.join(", ") : "Input not listed";
+    const inputs = model.inputModalities.length ? model.inputModalities.join(", ") : "Not listed";
+    const outputs = model.outputModalities.length ? model.outputModalities.join(", ") : "Not listed";
     return '<button type="button" class="model-option ' + (active ? 'is-selected' : '') + '" data-model-id="' + escapeHtml(model.id) + '" aria-pressed="' + active + '">' +
       '<span class="model-option-heading"><strong>' + escapeHtml(model.name) + '</strong><small>' + (active ? 'Selected' : 'Select') + '</small></span>' +
-      '<code>' + escapeHtml(model.id) + '</code><span class="model-option-meta">' + escapeHtml(context) + ' · Input: ' + escapeHtml(inputs) + '</span>' +
+      '<code>' + escapeHtml(model.id) + '</code><span class="model-option-meta">' + escapeHtml(context) + ' · Input: ' + escapeHtml(inputs) + ' · Output: ' + escapeHtml(outputs) + '</span>' +
       '<span class="model-option-meta">Prompt: ' + escapeHtml(formatModelPrice(model.promptPrice)) + ' · Output: ' + escapeHtml(formatModelPrice(model.completionPrice)) + '</span></button>';
   }).join("");
   const selectedText = selected
