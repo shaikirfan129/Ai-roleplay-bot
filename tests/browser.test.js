@@ -157,7 +157,7 @@ test("real Chromium: Account settings activates, masks, deactivates and forgets 
   assert.equal(await page.locator("[data-action='deactivate-key']").count(), 1);
   const persisted = await page.evaluate(() => JSON.stringify({ local: Object.fromEntries(Object.entries(localStorage)), session: Object.fromEntries(Object.entries(sessionStorage)) }));
   assert.equal(persisted.includes(apiKey), false);
-  await page.reload({ waitUntil: "networkidle" });
+  await page.goto(origin, { waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByText("Not connected").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 1);
