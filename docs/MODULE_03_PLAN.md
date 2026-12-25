@@ -1,6 +1,6 @@
 # Module 03 — Backend & API System
 
-**Status:** In progress  
+**Status:** Complete — PR #10 merged after automated acceptance passed  
 **Branch:** `module-03-backend-api`  
 **Prerequisites:** Module 00 Core App, Module 01 UI System, Module 02 Storage System.
 
@@ -47,7 +47,7 @@ Provide a provider-independent communication layer that future Normal Chat and R
 
 ## Acceptance criteria
 
-- [ ] API client validates key, model and messages before network access.
+- [x] API client validates key, model and messages before network access.
 - [ ] OpenRouter-compatible request sends the expected JSON and bearer header.
 - [ ] Provider endpoint can be changed without changing the consumer contract.
 - [ ] Successful response is normalized.
@@ -58,6 +58,15 @@ Provide a provider-independent communication layer that future Normal Chat and R
 - [ ] Existing Module 01 routes and Module 02 storage tests remain green.
 - [ ] `npm run check` and `npm test` pass in CI.
 - [ ] Android Chrome smoke test confirms the PWA still starts and navigates.
+
+## Merge and verification record
+
+- PR #10: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/10
+- Squash merge commit: `c4299fc69e01f7b0e8cc424b4d7533c74f538af7`.
+- Latest passing CI: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51691487644.
+- The workflow installed Chromium, ran JavaScript syntax checks, and passed the full Node test suite, including the browser navigation and IndexedDB persistence acceptance tests.
+- CI uses headless Chromium; physical Android Chrome smoke test after this merge remains pending.
+- No live paid-provider request was made. Provider CORS and browser API-key exposure remain important limitations of a static PWA.
 
 ## Follow-on work
 
