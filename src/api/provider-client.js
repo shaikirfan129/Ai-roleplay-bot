@@ -65,8 +65,18 @@ export function createProviderClient({
     const conversation = validateMessages(messages);
 
     const body = { model: selectedModel, messages: conversation };
-    if (temperature !== undefined) body.temperature = temperature;
-    if (maxTokens !== undefined) body.max_tokens = maxTokens;
+    if (temperature !== undefined) {
+      if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
+        throw new TypeError("Temperature must be a finite number between 0 and 2.");
+      }
+      body.temperature = temperature;
+    }
+    if (maxTokens !== undefined) {
+      if (!Number.isInteger(maxTokens) || maxTokens <= 0) {
+        throw new TypeError("Maximum tokens must be a positive integer.");
+      }
+      body.max_tokens = maxTokens;
+    }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(new Error("Request timed out.")), timeoutMs);
