@@ -1,3 +1,15 @@
+## Module 06 — Provider Manager
+
+- Added an immutable provider registry with OpenRouter as the default and a custom OpenAI-compatible endpoint option.
+- Added safe validation for provider IDs and endpoint URLs (HTTPS for remote endpoints; HTTP only for localhost).
+- Persisted the selected provider and non-secret custom endpoint configuration through IndexedDB settings.
+- Added a dedicated Provider Manager settings page while preserving the separate OpenRouter API and Model Manager pages and five-tab navigation.
+- Kept credentials outside provider configuration and persistent storage; custom provider credential activation and generation remain unsupported and are explicitly labelled.
+- Added provider manager unit coverage and real Chromium acceptance for provider selection, endpoint saving and persistence after reload.
+- PR #14 squash-merged as `1b8f90ee41afbeb666d0033702f722c9ebcf432f`.
+- Passing PR CI run #105: 67 tests passed, 0 failed; syntax checks passed.
+- No live provider completion or paid API request was made.
+
 ## Unreleased — Module 05 Settings navigation correction
 
 - Reworked Settings into a landing page with separate OpenRouter API and Model Manager pages.
