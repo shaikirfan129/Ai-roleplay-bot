@@ -290,3 +290,34 @@ button { cursor: pointer; }
 .account-danger { background: #43212a; color: #ffb5c0; border: 1px solid #80414f; }
 .account-feedback { min-height: 20px; margin: 10px 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .account-help-link { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 12px; text-decoration: none; }
+
+
+/* Model Manager */
+.model-manager-card {
+  width: min(100%, 720px);
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #102338, #0b1928);
+}
+.model-manager-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.model-manager-heading h2 { margin: 0 0 7px; font-size: 19px; }
+.model-manager-heading p, .model-disclaimer { color: var(--muted); line-height: 1.5; font-size: 12px; }
+.model-refresh { flex: 0 0 auto; padding: 9px 13px; border: 1px solid var(--border); border-radius: 9px; background: #14283b; color: var(--accent); }
+.model-refresh:disabled { opacity: .55; }
+.model-selected { display: grid; gap: 5px; margin: 18px 0; padding: 12px; border: 1px solid var(--border); border-radius: 11px; background: #071522; overflow-wrap: anywhere; }
+.model-selected > span:first-child, .model-search-label, .model-count { color: var(--muted); font-size: 12px; }
+.model-selected code, .model-option code { color: var(--accent); font-size: 11px; overflow-wrap: anywhere; }
+.model-search-label { display: block; margin-bottom: 7px; }
+.model-search { width: 100%; padding: 13px; border: 1px solid var(--border); border-radius: 10px; outline: none; background: #071522; color: var(--text); }
+.model-search:focus { border-color: var(--accent); }
+.model-count { margin: 10px 0; }
+.model-results { display: grid; gap: 8px; max-height: 480px; overflow-y: auto; overscroll-behavior: contain; }
+.model-option { display: grid; gap: 6px; width: 100%; padding: 13px; border: 1px solid var(--border); border-radius: 11px; background: #0b1928; color: var(--text); text-align: left; }
+.model-option.is-selected { border-color: var(--accent); background: #103044; }
+.model-option-heading { display: flex; justify-content: space-between; gap: 10px; }
+.model-option-heading small { color: var(--accent); }
+.model-option-meta { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.model-feedback { padding: 10px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.model-disclaimer { margin: 14px 0 0; }
