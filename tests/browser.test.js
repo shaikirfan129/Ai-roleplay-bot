@@ -175,3 +175,50 @@ test("real Chromium: Account settings activates, masks, deactivates and forgets 
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+
+test("real Chromium: model catalogue search, selection and preference survive reload without credentials", async () => {
+  const page = await browser.newPage();
+  const requests = [];
+  const models = [
+    {
+      id: "openai/gpt-test", name: "GPT Test", description: "Browser test model",
+      context_length: 128000,
+      architecture: { input_modalities: ["text"], output_modalities: ["text"] },
+      pricing: { prompt: "0.000001", completion: "0.000002" },
+      supported_parameters: ["tools"]
+    },
+    {
+      id: "google/gemini-test", name: "Gemini Test", description: "Second browser test model",
+      context_length: 64000,
+      architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+      pricing: { prompt: "0", completion: "0" },
+      supported_parameters: []
+    }
+  ];
+  await page.route("https://openrouter.ai/api/v1/models**", async (route) => {
+    requests.push({ method: route.request().method(), headers: route.request().headers() });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: models }) });
+  });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(origin, { waitUntil: "networkidle" });
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("heading", { name: "Model Manager" }).waitFor();
+  await page.getByText("GPT Test", { exact: true }).waitFor();
+  await page.locator("#model-search").fill("gemini");
+  await page.locator('[data-model-id="google/gemini-test"]').waitFor();
+  assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
+  await page.locator('[data-model-id="google/gemini-test"]').click();
+  await page.getByText("google/gemini-test", { exact: true }).first().waitFor();
+  assert.ok(requests.length >= 1);
+  assert.ok(requests.every((request) => request.method === "GET"));
+  assert.ok(requests.every((request) => !request.headers.authorization));
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByText("google/gemini-test", { exact: true }).first().waitFor();
+  const persisted = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
+  assert.equal(persisted.includes("sk-or-v1-"), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
