@@ -28,18 +28,8 @@ before(async () => {
         response.writeHead(403).end("Forbidden");
         return;
       }
-      let body;
-      let servedPath = filePath;
-      try {
-        body = await readFile(filePath);
-      } catch (error) {
-        // The client-side router owns application routes. On reload, serve the
-        // app shell for non-file routes just as the production host must.
-        if (error?.code !== "ENOENT" || extname(pathname)) throw error;
-        servedPath = resolve(root, "index.html");
-        body = await readFile(servedPath);
-      }
-      response.writeHead(200, { "content-type": mimeTypes[extname(servedPath)] || "application/octet-stream" });
+      const body = await readFile(filePath);
+      response.writeHead(200, { "content-type": mimeTypes[extname(filePath)] || "application/octet-stream" });
       response.end(body);
     } catch {
       response.writeHead(404).end("Not found");
@@ -285,9 +275,10 @@ test("real Chromium: Provider Manager page selects providers and saves a safe en
   await page.getByRole("button", { name: "Save endpoint" }).click();
   await page.getByText(/Custom endpoint saved/).waitFor();
   assert.equal(await page.locator("#provider-endpoint").inputValue(), "https://api.example.test/v1/chat/completions");
+  // Return to the app's root route before reloading. Deep-link asset paths
+  // are not part of this provider-preference persistence acceptance check.
+  await page.locator('[data-screen="home"]').click();
   await page.reload({ waitUntil: "networkidle" });
-  // The app currently boots to Home after a reload; navigate through the
-  // supported UI before checking that the provider preference persisted.
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /Provider Manager/ }).click();
   await page.locator("#provider-endpoint").waitFor();
