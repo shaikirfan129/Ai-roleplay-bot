@@ -1,0 +1,70 @@
+# Module 04 — Account & API Activation
+
+**Status:** In progress — planning and acceptance baseline
+**Branch:** `module-04-account-api-activation`
+**Prerequisites:** Modules 00–03.
+
+## Goal
+
+Give the user a clear Account/Settings flow to enter an OpenRouter API key, activate it for the current app session, check whether the key is accepted, and deactivate it. Keep this module independent of chat and model-selection features.
+
+## Security decision
+
+RoleForge is currently a static GitHub Pages PWA. It has no trusted server and cannot safely hide a provider credential from the browser. Browser JavaScript, devtools, extensions, and compromised page scripts can access a key while it is active. HTTPS protects transport but does not turn browser storage into a secret vault.
+
+Therefore this module uses **session-only credential storage in memory**:
+- Never write the key to IndexedDB, localStorage, sessionStorage, Cache Storage, URL, logs, analytics, source files, or Git.
+- Do not persist the key across reloads or browser restarts.
+- Clear it on explicit deactivation and when the page session ends; do not claim this is equivalent to secure server-side storage.
+- Never render the full key after submission. Mask the field and clear its value after successful activation.
+- Explain that users should use a restricted/low-balance provider key and revoke it if exposed.
+- A future hosted backend or native secure-storage design can be considered separately; do not introduce paid infrastructure in this module.
+
+## Scope
+
+1. Account section within the existing Settings screen; preserve the existing navigation and visual system.
+2. OpenRouter API key input with show/hide control, validation and accessible status messaging.
+3. Explicit Activate and Deactivate actions.
+4. Validate credentials using OpenRouter's non-generation authentication/key information endpoint (no paid model completion and no token spend).
+5. Runtime credential service that exposes only activation status and a controlled way for Module 03 request callers to obtain/use the active key; avoid returning or logging it unnecessarily.
+6. Clear, safe errors for invalid key, network/CORS failure, provider outage and malformed response.
+7. Session-only behavior with reload/deactivation tests.
+8. Mocked network tests and real Chromium UI tests; no real key or paid provider calls in CI.
+9. Document static-PWA limitations and the later secure-backend/native-storage options.
+
+## Explicit exclusions
+
+- Account registration, password login, cloud identity or user profiles.
+- API key persistence/encryption in browser storage.
+- Model catalogue/selection (Module 05), provider manager (Module 06), chat engines (Modules 07–08), or streaming.
+- Real model generation, paid requests, usage/billing dashboards or automatic key rotation.
+- Hosted backend or paid secrets service.
+
+## Acceptance criteria
+
+- [ ] Settings contains an Account/API Activation section consistent with the existing mobile UI.
+- [ ] User can enter, reveal/hide, activate and deactivate an OpenRouter key.
+- [ ] Key validation uses an authentication/key endpoint and does not generate a completion.
+- [ ] Invalid credentials and network/provider failures produce safe, useful status messages.
+- [ ] The full key is not rendered after activation and is not written to persistent storage, logs, URLs or caches.
+- [ ] Active credential is held in memory only and is unavailable after reload.
+- [ ] Deactivation clears the in-memory credential and updates UI status.
+- [ ] Module 03 can use the active credential without storing it.
+- [ ] Existing Module 01 navigation and Module 02 storage acceptance tests remain green.
+- [ ] Mocked API activation tests cover success, invalid key, network error, malformed response, deactivation and reload behavior.
+- [ ] Chromium UI acceptance verifies the account controls and no uncaught page errors.
+- [ ] `npm run check` and `npm test` pass in CI.
+- [ ] No real API key or paid provider call is used in automated tests.
+
+## Implementation outline
+
+- `src/account/credential-session.js`: in-memory credential lifecycle.
+- `src/account/openrouter-key-validator.js`: non-generation credential validation client.
+- `src/account/account-module.js`: application registration and integration with `app.apiClient`.
+- Extend the existing Settings view with Account/API Activation UI.
+- Add focused unit and browser tests.
+- Update the service-worker shell cache version for new files.
+
+## Security note for users
+
+A key entered into this static PWA is available to the browser while active. Session-only storage reduces persistence risk but does not make the key secret from the running browser or page scripts. Do not use a high-privilege or high-balance key. Production-grade secret protection requires a trusted backend or a native secure-storage architecture with a clearly defined threat model.
