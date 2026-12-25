@@ -260,6 +260,9 @@ export function createUiModule() {
         case "home":
           navigate("home");
           return;
+        case "settings":
+          navigate("settings");
+          return;
         case "toggle-key-visibility": {
           const keyInput = root.querySelector("#openrouter-key");
           if (keyInput) {
