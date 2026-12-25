@@ -1,10 +1,10 @@
 # RoleForge — Project Status
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 ## Current milestone
 
-**Module 06 — Provider Manager**
+**Module 07 — Normal Chat Engine**
 
 Module 02: Complete — PR #9 merged. Automated Chromium acceptance passed, and the user confirmed the deployed PWA works on Android.
 
@@ -75,7 +75,7 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 | 03 | Backend & API | Complete — PR #10 merged; CI and automated acceptance passed; post-merge Android smoke test pending |
 | 04 | Account & API Activation | Complete — PR #11 merged; 51 automated tests passed; Android smoke test pending |
 | 05 | Model Manager | Complete — PR #12 merged; follow-up Settings subpage redesign PR #13 merged, CI and Pages deployment passed, user confirmed Android behavior |
-| 06 | Provider Manager | Next |
+| 06 | Provider Manager | Complete — PR #14 merged; CI run #105 passed 67/67 tests |
 | 07 | Normal Chat Engine | Planned |
 | 08 | Roleplay Engine | Planned |
 | 09 | Conversation Manager | Planned |
@@ -113,3 +113,19 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 - Settings is a landing page with separate OpenRouter API and Model Manager pages. Both have back navigation; the existing five-tab bottom navigation is preserved.
 - User confirmed the deployed layout works on Android.
 - Live app: https://shaikirfan129.github.io/Ai-roleplay-bot/
+
+
+## Module 06 — Provider Manager (verified complete)
+
+- PR #14: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/14
+- Squash merge commit: `1b8f90ee41afbeb666d0033702f722c9ebcf432f`
+- Final tested feature head: `14199c5da428e36af301431bb84737368125486d`
+- Passing CI run #105: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51805952162
+- Syntax checks passed and all 67 automated tests passed, including real Chromium provider selection, safe endpoint persistence and reload acceptance.
+- OpenRouter remains the default. Provider Manager stores only non-secret provider configuration; credentials are not persisted.
+- Custom OpenAI-compatible endpoint setup is configuration-only. Custom credential activation and custom-provider generation are not implemented.
+- No live completion or paid API request was made.
+- Android physical-device smoke test for this release has not yet been confirmed.
+- Module 06 implementation and acceptance plan: [docs/MODULE_06_PLAN.md](./docs/MODULE_06_PLAN.md).
+
+**Next task: Module 07 — Normal Chat Engine.**
