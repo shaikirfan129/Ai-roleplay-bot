@@ -287,7 +287,7 @@ export function createUiModule() {
 
   function handleInput(event) {
     if (event.target.matches("[data-character-image]")) handleImage(event);
-    if (event.target.matches("#model-search")) {
+    if (event.type === "input" && event.target.matches("#model-search")) {
       const input = event.target;
       const position = input.selectionStart;
       modelQuery = input.value;
