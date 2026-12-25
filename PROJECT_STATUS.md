@@ -8,7 +8,7 @@ Last updated: 2026-12-25
 
 Module 02: Complete — PR #9 merged. Automated Chromium acceptance passed, and the user confirmed the deployed PWA works on Android.
 
-Module 03: In progress on `module-03-backend-api`. Initial provider-independent API client and app service registration are implemented; acceptance testing is pending. See [Module 03 plan](./docs/MODULE_03_PLAN.md).
+Module 03: Complete — PR #10 squash-merged as `c4299fc69e01f7b0e8cc424b4d7533c74f538af7`. Latest CI run [51691487644](https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51691487644) passed Chromium installation, syntax checks, and the full Node test suite. Android Chrome smoke test after this merge is pending user confirmation. See [Module 03 plan](./docs/MODULE_03_PLAN.md).
 
 ### Module 01 — UI System
 
@@ -69,9 +69,9 @@ The roadmap contains exactly 24 modules, numbered Module 00 through Module 23. P
 |---:|---|---|
 | 00 | Core App | Implemented — verification in progress |
 | 01 | UI System | Complete — UI implemented, merged, deployed and visually checked on Android |
-| 02 | Storage System | Implemented and merged — automated Node and headless Chromium acceptance passed; Android/deployment smoke checks pending |
-| 03 | Backend & API | In progress — provider client and app service foundation on feature branch |
-| 04 | Account & API Activation | Planned |
+| 02 | Storage System | Complete — merged, automated acceptance passed, deployed app confirmed working by user on Android |
+| 03 | Backend & API | Complete — PR #10 merged; CI and automated acceptance passed; post-merge Android smoke test pending |
+| 04 | Account & API Activation | Next — runtime credential activation; do not persist secrets in IndexedDB |
 | 05 | Model Manager | Planned |
 | 06 | Provider Manager | Planned |
 | 07 | Normal Chat Engine | Planned |
