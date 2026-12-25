@@ -107,7 +107,15 @@ export function createUiModule() {
   }
 
   async function handleSubmit(event) {
-    if (event.target && typeof event.target.matches === "function" && event.target.matches("[data-provider-form]")) {\n      event.preventDefault();\n      const endpoint = new FormData(event.target).get("endpoint");\n      try { await providerManager.setCustomEndpoint(endpoint); providerMessage = "Custom endpoint saved. Credential activation is not yet supported."; }\n      catch (error) { providerMessage = error.message || "Could not save provider endpoint."; }\n      render();\n      return;\n    }\n    if (event.target && typeof event.target.matches === "function" && event.target.matches("[data-account-form]")) {
+    if (event.target && typeof event.target.matches === "function" && event.target.matches("[data-provider-form]")) {
+      event.preventDefault();
+      const endpoint = new FormData(event.target).get("endpoint");
+      try { await providerManager.setCustomEndpoint(endpoint); providerMessage = "Custom endpoint saved. Credential activation is not yet supported."; }
+      catch (error) { providerMessage = error.message || "Could not save provider endpoint."; }
+      render();
+      return;
+    }
+    if (event.target && typeof event.target.matches === "function" && event.target.matches("[data-account-form]")) {
       event.preventDefault();
       const input = root.querySelector("#openrouter-key");
       if (!input || !accountActivation) return;
