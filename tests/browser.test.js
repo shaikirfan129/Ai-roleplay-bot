@@ -216,6 +216,7 @@ test("real Chromium: model catalogue search, selection and preference survive re
   assert.ok(requests.length >= 1);
   assert.ok(requests.every((request) => request.method === "GET"));
   assert.ok(requests.every((request) => !request.headers.authorization));
+  await page.locator('[data-screen="home"]').click();
   await page.reload({ waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByText("google/gemini-test", { exact: true }).first().waitFor();
