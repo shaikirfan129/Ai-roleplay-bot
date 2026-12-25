@@ -160,10 +160,42 @@ export function renderSettingsPage() {
           <button type="button" class="settings-link-card" data-screen="accountApi">
             <span class="settings-link-icon" aria-hidden="true">⌑</span><span><strong>OpenRouter API</strong><small>Connect and manage your API key.</small></span><span class="settings-chevron" aria-hidden="true">›</span>
           </button>
+          <button type="button" class="settings-link-card" data-screen="providerManager"><span class="settings-link-icon" aria-hidden="true">⌘</span><span><strong>Provider Manager</strong><small>Choose and configure your AI provider.</small></span><span class="settings-chevron" aria-hidden="true">›</span></button>
           <button type="button" class="settings-link-card" data-screen="modelManager">
             <span class="settings-link-icon" aria-hidden="true">✧</span><span><strong>Model Manager</strong><small>Browse, search and select AI models.</small></span><span class="settings-chevron" aria-hidden="true">›</span>
           </button>
         </div>
+      </section>
+    </main>`;
+}
+
+export function renderProviderManagerPage(providerState = {}) {
+  const current = providerState.configuration || { providerId: "openrouter", customEndpoint: "" };
+  const selected = current.providerId || "openrouter";
+  return `
+    <main class="simple-page">
+      <header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>
+      <section class="simple-page-content">
+        <button class="page-back" type="button" data-action="settings">← Settings</button>
+        <h1>Provider Manager</h1><p>Choose the provider that RoleForge should use for future AI requests.</p>
+        <section class="provider-manager-card" aria-labelledby="provider-manager-title">
+          <h2 id="provider-manager-title">Available providers</h2>
+          <button type="button" class="provider-option ${selected === "openrouter" ? "is-selected" : ""}" data-provider-id="openrouter" aria-pressed="${selected === "openrouter"}">
+            <strong>OpenRouter</strong><span>Supported · uses your existing OpenRouter API activation.</span>
+          </button>
+          <button type="button" class="provider-option ${selected === "custom-openai-compatible" ? "is-selected" : ""}" data-provider-id="custom-openai-compatible" aria-pressed="${selected === "custom-openai-compatible"}">
+            <strong>Custom OpenAI-compatible</strong><span>Endpoint configuration only · custom credential activation is not available yet.</span>
+          </button>
+          ${selected === "custom-openai-compatible" ? `
+            <form class="provider-endpoint-form" data-provider-form>
+              <label for="provider-endpoint">Chat completions endpoint</label>
+              <input id="provider-endpoint" name="endpoint" type="url" autocomplete="url" placeholder="https://your-provider.example/v1/chat/completions" value="${escapeHtml(current.customEndpoint || "")}" required>
+              <p class="provider-disclaimer">Use an HTTPS OpenAI Chat Completions-compatible endpoint. This saves only the URL, never an API key. Custom provider generation is not enabled yet.</p>
+              <button class="account-primary" type="submit">Save endpoint</button>
+            </form>` : `
+            <div class="provider-status" role="status">OpenRouter is selected. Your existing API key activation remains unchanged.</div>`}
+          ${providerState.message ? `<p class="provider-feedback" role="status">${escapeHtml(providerState.message)}</p>` : ""}
+        </section>
       </section>
     </main>`;
 }
