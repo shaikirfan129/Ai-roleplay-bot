@@ -101,3 +101,28 @@ test("account module restores credentials before registering the account service
   await module.init({ app });
   assert.equal(app.accountActivation.status.active, true);
 });
+
+test("repeated dummy-key activation, reload, request and removal cycles remain stable", async () => {
+  const storage = memoryStorage();
+  const authorizations = [];
+  const apiClient = { async createChatCompletion(options) {
+    authorizations.push("Bearer " + options.apiKey);
+    return { content: "dummy response" };
+  }};
+  for (let cycle = 0; cycle < 25; cycle += 1) {
+    const writer = createCredentialSession({ storage, apiClient });
+    await writer.activate("dummy-cycle-" + cycle);
+    const afterReload = createCredentialSession({ storage, apiClient });
+    await afterReload.initialize();
+    assert.equal(afterReload.status.active, true);
+    const response = await afterReload.createChatCompletion({
+      model: "mock/free",
+      messages: [{ role: "user", content: "cycle " + cycle }]
+    });
+    assert.equal(response.content, "dummy response");
+    assert.equal(authorizations.at(-1), "Bearer dummy-cycle-" + cycle);
+    await afterReload.deactivate();
+    assert.equal(await storage.getCredential("openrouter-api-key"), undefined);
+  }
+  assert.equal(authorizations.length, 25);
+});
