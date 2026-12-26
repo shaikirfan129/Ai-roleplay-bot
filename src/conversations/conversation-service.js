@@ -130,7 +130,7 @@ export function createConversationService({ storage, accountActivation, modelMan
     if (!record) return null;
     const lastUser = [...record.messages].reverse().find(message => message.sender === "user");
     if (!lastUser) return null;
-    const messages = record.messages.slice(0, record.messages.findIndex(message => message.id === lastUser.id) + 1);
+    const messages = record.messages.slice(0, record.messages.findIndex(message => message.id === lastUser.id));
     await persist({ ...record, messages, status: "idle", lastError: null });
     return send(lastUser.text);
   }
@@ -143,7 +143,8 @@ export function createConversationService({ storage, accountActivation, modelMan
     const preceding = record.messages.slice(0, lastAssistantIndex);
     const lastUser = [...preceding].reverse().find(message => message.sender === "user");
     if (!lastUser) return null;
-    await persist({ ...record, messages: preceding, status: "idle", lastError: null });
+    const userIndex = preceding.findIndex(message => message.id === lastUser.id);
+    await persist({ ...record, messages: preceding.slice(0, userIndex), status: "idle", lastError: null });
     return send(lastUser.text);
   }
 
