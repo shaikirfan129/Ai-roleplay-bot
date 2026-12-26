@@ -83,3 +83,36 @@ test("requires a selected model and prevents overlapping generations", async () 
   modelManager.selectedModelId = "";
   await assert.rejects(service.send("Hi"), /Choose a model/);
 });
+
+
+test("partial streamed output is saved as an interrupted assistant message on cancellation", async () => {
+  const { service } = setup({ completion: async options => {
+    options.onToken("partial ");
+    options.onToken("answer");
+    const error = new Error("cancelled");
+    error.code = "API_REQUEST_CANCELLED";
+    throw error;
+  } });
+  await service.createConversation();
+  await assert.rejects(service.send("Continue"), error => error.code === "API_REQUEST_CANCELLED");
+  const saved = await service.getActive();
+  assert.equal(saved.status, "idle");
+  assert.equal(saved.lastError, null);
+  assert.equal(saved.messages[1].text, "partial answer");
+  assert.equal(saved.messages[1].interrupted, true);
+});
+
+test("a response stays attached to its originating conversation after switching chats", async () => {
+  let resolveCompletion;
+  const { service } = setup({ completion: () => new Promise(resolve => { resolveCompletion = resolve; }) });
+  const first = await service.createConversation("First");
+  const pendingSend = service.send("First conversation question");
+  await new Promise(resolve => setImmediate(resolve));
+  const second = await service.createConversation("Second");
+  resolveCompletion({ content: "Answer for first", model: "test/model-a" });
+  await pendingSend;
+  const firstRecord = await service.openConversation(first.id);
+  const secondRecord = await service.openConversation(second.id);
+  assert.equal(firstRecord.messages.at(-1).text, "Answer for first");
+  assert.equal(secondRecord.messages.length, 0);
+});
