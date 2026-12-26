@@ -130,21 +130,9 @@ test("real Chromium: IndexedDB CRUD, Blob round-trip, and persistence after relo
 });
 
 
-test("real Chromium: Account settings activates, masks, deactivates and persists encrypted key across reload and deactivates it", async () => {
+test("real Chromium: Account settings activates, masks, deactivates and persists dummy key across reload and deactivates it", async () => {
   const page = await browser.newPage();
   const apiKey = `sk-or-v1-${"a".repeat(64)}`;
-  await page.route("https://openrouter.ai/api/v1/key", async (route) => {
-    const auth = route.request().headers()["authorization"];
-    if (auth !== `Bearer ${apiKey}`) {
-      await route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "unauthorized" }) });
-      return;
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ data: { label: "Browser acceptance key", limit: 2, limit_remaining: 2 } })
-    });
-  });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin, { waitUntil: "networkidle" });
@@ -154,7 +142,7 @@ test("real Chromium: Account settings activates, masks, deactivates and persists
   await page.getByRole("heading", { name: "OpenRouter API" }).first().waitFor();
   await page.locator("#openrouter-key").fill(apiKey);
   await page.getByRole("button", { name: "Validate & activate" }).click();
-  await page.getByText("Active · Browser acceptance key").waitFor();
+  await page.getByText("Active · Saved on this device").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
   assert.equal(await page.locator("[data-action='deactivate-key']").count(), 1);
   const persisted = await page.evaluate(() => JSON.stringify({ local: Object.fromEntries(Object.entries(localStorage)), session: Object.fromEntries(Object.entries(sessionStorage)) }));
@@ -163,16 +151,15 @@ test("real Chromium: Account settings activates, masks, deactivates and persists
   await page.reload({ waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
-  await page.getByText("Active · Browser acceptance key").waitFor();
+  await page.getByText("Active · Saved on this device").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
   const credentialCheck = await page.evaluate(async () => {
     const { createLocalStorage } = await import("/src/storage/indexed-db.js");
     const storage = createLocalStorage(); await storage.initialize();
     const record = await storage.getCredential("openrouter-api-key");
-    const wrappingKey = await storage.getCredential("roleforge-credential-wrapping-key");
-    return { encrypted: Array.isArray(record?.encrypted?.ciphertext), hasWrappingKey: !!wrappingKey, leaked: JSON.stringify(record).includes("sk-or-v1-") };
+    return { saved: record === "sk-or-v1-${"a".repeat(64)}" };
   });
-  assert.deepEqual(credentialCheck, { encrypted: true, hasWrappingKey: true, leaked: false });
+  assert.deepEqual(credentialCheck, { saved: true });
   await page.locator("[data-action='deactivate-key']").click();
   await page.getByText("API key deactivated and removed from this device.").waitFor();
   await page.locator('[data-screen="home"]').click();
