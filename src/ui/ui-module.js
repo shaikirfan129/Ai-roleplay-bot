@@ -56,6 +56,7 @@ export function createUiModule() {
       profileImage = "";
       gallery = [];
       activeTheme = "default";
+      if (conversationService && roleplayStep === "") await conversationService.createConversation();
     }
 
     screen = "chat";
