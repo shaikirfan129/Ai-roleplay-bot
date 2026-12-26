@@ -59,7 +59,7 @@ function renderMessage(message) {
   `;
 }
 
-export function renderChat({ messages, characterName, profileImage, roleplayStep, active }) {
+export function renderChat({ messages, characterName, profileImage, roleplayStep, active, busy = false, error = "" }) {
   const avatar = profileImage
     ? `<img src="${profileImage}" alt="Character profile">`
     : "<span>R</span>";
@@ -89,9 +89,11 @@ export function renderChat({ messages, characterName, profileImage, roleplayStep
           </div>
         ` : ""}
       </section>
+      ${error ? `<div class="chat-error" role="alert">${escapeHtml(error)}</div>` : ""}
+      ${busy ? '<div class="chat-generating" role="status">Generating response… <button type="button" data-action="stop-generation">Stop</button></div>' : ""}
       <form class="chat-composer" data-chat-form>
-        <input data-message-input autocomplete="off" placeholder="Message RoleForge…" aria-label="Message RoleForge">
-        <button type="submit" aria-label="Send message">↑</button>
+        <input data-message-input autocomplete="off" placeholder="Message RoleForge…" aria-label="Message RoleForge" ${busy ? "disabled" : ""}>
+        <button type="submit" aria-label="Send message" ${busy ? "disabled" : ""}>↑</button>
       </form>
     </main>
   `;
@@ -225,7 +227,7 @@ export function renderSimplePage(screen) {
   return `
     <main class="simple-page">
       <header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>
-      <section class="simple-page-content"><h1>${title}</h1><p>${description}</p><span class="page-status">Feature module not connected yet</span></section>
+      <section class="simple-page-content"><h1>${title}</h1><p>${description}</p>${screen === "currentChats" ? '<div data-conversation-list aria-live="polite"><p>Loading conversations…</p></div>' : '<span class="page-status">Feature module not connected yet</span>'}</section>
     </main>
   `;
 }
