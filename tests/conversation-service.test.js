@@ -116,3 +116,32 @@ test("a response stays attached to its originating conversation after switching 
   assert.equal(firstRecord.messages.at(-1).text, "Answer for first");
   assert.equal(secondRecord.messages.length, 0);
 });
+
+
+test("regenerate replaces the latest assistant turn without duplicating the user message", async () => {
+  let answer = "First answer";
+  const { service } = setup({ completion: async () => ({ content: answer, model: "test/model-a" }) });
+  await service.createConversation();
+  await service.send("One question");
+  answer = "Alternative answer";
+  await service.regenerateLast();
+  const saved = await service.getActive();
+  assert.deepEqual(saved.messages.map(message => message.text), ["One question", "Alternative answer"]);
+});
+
+test("stop aborts the active request and releases the generation lock", async () => {
+  const { service } = setup({ completion: options => new Promise((_resolve, reject) => {
+    options.signal.addEventListener("abort", () => {
+      const error = new Error("cancelled");
+      error.code = "API_REQUEST_CANCELLED";
+      reject(error);
+    }, { once: true });
+  }) });
+  await service.createConversation();
+  const pending = service.send("Stop this");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(service.isGenerating, true);
+  assert.equal(service.stop(), true);
+  await assert.rejects(pending, error => error.code === "API_REQUEST_CANCELLED");
+  assert.equal(service.isGenerating, false);
+});
