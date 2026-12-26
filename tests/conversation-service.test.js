@@ -48,7 +48,7 @@ test("sends using the currently selected model and stores model-independent tran
   await service.send("Second turn");
   const saved = await service.getActive();
   assert.equal(saved.messages.length, 4);
-  assert.equal(saved.messages[2].modelId, "test/model-a");
+  assert.equal(saved.messages[1].modelId, "test/model-a");
   assert.equal(saved.messages[3].modelId, "test/model-b");
 });
 
