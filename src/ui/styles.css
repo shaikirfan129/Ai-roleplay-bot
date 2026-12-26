@@ -362,3 +362,8 @@ button { cursor: pointer; }
 .conversation-list-item strong { overflow-wrap: anywhere; }
 .conversation-list-item small { color: var(--muted); font-size: 11px; }
 .conversation-delete { flex: 0 0 auto; padding: 7px 9px; border: 1px solid #75404a; border-radius: 8px; background: #351e28; color: #ffb8c2; }
+
+.message-content { min-width: 0; display: grid; gap: 4px; }
+.message-time { padding: 0 5px; color: #71869a; font-size: 10px; }
+.message-interrupted { padding: 0 5px; color: #e6b96b; font-size: 10px; }
+.conversation-list-item > button:first-child { display: flex; flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; }
