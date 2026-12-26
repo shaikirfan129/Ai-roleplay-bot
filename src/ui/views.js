@@ -128,13 +128,13 @@ export function renderModelManager(modelState = {}) {
     : modelState.selectedId ? '<span>Saved model ID is not in the current catalogue: <code>' + escapeHtml(modelState.selectedId) + '</code></span>'
       : '<span>No model selected yet.</span>';
   return '<section class="model-manager-card" aria-labelledby="model-manager-title">' +
-    '<div class="model-manager-heading"><div><h2 id="model-manager-title">Model Manager</h2><p>Only zero-cost OpenRouter models are shown. Paid models are excluded.</p></div>' +
+    '<div class="model-manager-heading"><div><h2 id="model-manager-title">Model Manager</h2><p>Only OpenRouter models explicitly marked :free are shown. Other models are excluded.</p></div>' +
     '<button type="button" class="model-refresh" data-action="refresh-models" ' + (modelState.loading ? 'disabled' : '') + '>Refresh</button></div>' +
     '<div class="model-selected" aria-live="polite"><span>Preferred model</span>' + selectedText + '</div>' +
     '<label class="model-search-label" for="model-search">Search models</label><input id="model-search" class="model-search" type="search" autocomplete="off" placeholder="Search by model name or ID" value="' + escapeHtml(modelState.query || '') + '">' +
     '<p class="model-count">' + (modelState.loading ? 'Refreshing catalogue…' : (modelState.filteredCount ?? 0) + ' matching chat models') + '</p>' +
     '<div class="model-results" id="model-results" aria-live="polite">' + results + '</div>' +
-    '<p class="model-disclaimer">Pricing is shown in USD per 1 million tokens when supplied by OpenRouter. Actual provider availability and final costs can vary. Only models with zero listed input and output prices or an explicit :free ID are selectable. Availability and free-tier limits are controlled by OpenRouter.</p>' +
+    '<p class="model-disclaimer">Pricing is shown in USD per 1 million tokens when supplied by OpenRouter. Actual provider availability and final costs can vary. Only models whose IDs end in :free are selectable. A $0 catalogue price alone does not qualify a model as free. Availability and free-tier limits are controlled by OpenRouter.</p>' +
     (modelState.error && models.length ? '<p class="model-feedback" role="alert">' + escapeHtml(modelState.error) + '</p>' : '') + '</section>';
 }
 export function renderAccountPage(accountStatus = { active: false, label: "" }, accountMessage = "") {

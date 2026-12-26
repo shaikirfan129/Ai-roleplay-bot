@@ -5,8 +5,7 @@ export const SELECTED_MODEL_SETTING = "modelManager.selectedModelId";
 
 export function isFreeModel(model) {
   if (!model || typeof model.id !== "string") return false;
-  if (model.id.toLowerCase().endsWith(":free")) return true;
-  return model.promptPrice === 0 && model.completionPrice === 0;
+  return model.id.toLowerCase().endsWith(":free");
 }
 
 export function createModelManager({ storage, catalogClient } = {}) {
