@@ -99,7 +99,7 @@ export function createUiModule() {
         const record = await conversationService.getActive();
         if (conversationService.activeConversationId === sendingConversationId && screen === "chat") {
           messages = (record?.messages || []).map(item => ({ sender: item.sender, text: item.text }));
-          conversationError = error.message || "Could not generate a response.";
+          conversationError = error?.code === "API_REQUEST_CANCELLED" ? "" : (error.message || "Could not generate a response.");
         }
       } finally { conversationBusy = conversationService.isGenerating; if (screen === "chat") render(); }
       return;
@@ -356,14 +356,17 @@ export function createUiModule() {
           if (conversationService && !conversationBusy) {
             conversationBusy = true;
             conversationError = "";
+            const retryConversationId = conversationService.activeConversationId;
             render();
             const operation = action.dataset.action === "retry-last" ? conversationService.retryLast() : conversationService.regenerateLast();
             operation.catch(error => { conversationError = error.message || "Could not regenerate the response."; })
               .finally(async () => {
-                const record = await conversationService.getActive();
-                if (record) messages = record.messages.map(item => ({ sender: item.sender, text: item.text }));
-                conversationBusy = false;
-                render();
+                if (conversationService.activeConversationId === retryConversationId && screen === "chat") {
+                  const record = await conversationService.getActive();
+                  if (record) messages = record.messages.map(item => ({ sender: item.sender, text: item.text }));
+                }
+                conversationBusy = conversationService.isGenerating;
+                if (screen === "chat") render();
               });
           }
           return;
