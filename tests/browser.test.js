@@ -203,6 +203,13 @@ test("real Chromium: model catalogue search, selection and preference survive re
       architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
       pricing: { prompt: "0", completion: "0" },
       supported_parameters: []
+    },
+    {
+      id: "google/zero-price-unmarked", name: "Zero Price but Not Free",
+      context_length: 64000,
+      architecture: { input_modalities: ["text"], output_modalities: ["text"] },
+      pricing: { prompt: "0", completion: "0" },
+      supported_parameters: []
     }
   ];
   await page.route("https://openrouter.ai/api/v1/models**", async (route) => {
@@ -218,6 +225,7 @@ test("real Chromium: model catalogue search, selection and preference survive re
   await page.getByRole("button", { name: /Model Manager/ }).click();
   await page.getByRole("heading", { name: "Model Manager" }).first().waitFor();
   assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
+  assert.equal(await page.locator('[data-model-id="google/zero-price-unmarked"]').count(), 0);
   await page.locator("#model-search").fill("gemini");
   await page.locator('[data-model-id="google/gemini-test:free"]').waitFor();
   assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
