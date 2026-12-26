@@ -65,7 +65,7 @@ test("initialization creates all stores and records the schema version", async (
   const storage = createTestStorage();
   const db = await storage.initialize();
   assert.deepEqual([...db.objectStoreNames].sort(), [
-    "assets", "characters", "conversations", "meta", "settings"
+    "assets", "characters", "conversations", "credentials", "meta", "settings"
   ]);
   assert.equal(await storage.getSetting("missing"), undefined);
   storage.close && await storage.close();
