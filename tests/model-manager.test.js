@@ -10,7 +10,7 @@ const sample = {
   description: "A test chat model",
   context_length: 128000,
   architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
-  pricing: { prompt: "0.000001", completion: "0.000002" },
+  pricing: { prompt: "0", completion: "0" },
   supported_parameters: ["tools"]
 };
 const response = (payload, status = 200) => ({
