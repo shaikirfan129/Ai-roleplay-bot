@@ -111,8 +111,8 @@ export function renderModelManager(modelState = {}) {
   let results = "";
   if (modelState.loading && !models.length) results = '<p class="model-feedback" role="status">Loading available chat models…</p>';
   else if (modelState.error && !models.length) results = '<p class="model-feedback" role="alert">' + escapeHtml(modelState.error) + '</p>';
-  else if (!models.length) results = '<p class="model-feedback" role="status">Model catalogue has not loaded yet.</p>';
-  else if (!modelState.filteredCount) results = '<p class="model-feedback" role="status">No models match your search.</p>';
+  else if (!models.length) results = '<p class="model-feedback" role="status">Model catalogue has not loaded yet. Refresh to find available free models.</p>';
+  else if (!modelState.filteredCount) results = '<p class="model-feedback" role="status">No free models match your search.</p>';
   else results = (modelState.filteredModels || []).map((model) => {
     const active = model.id === modelState.selectedId;
     const context = model.contextLength === null ? "Context not listed" : model.contextLength.toLocaleString("en-US") + " token context";
@@ -128,13 +128,13 @@ export function renderModelManager(modelState = {}) {
     : modelState.selectedId ? '<span>Saved model ID is not in the current catalogue: <code>' + escapeHtml(modelState.selectedId) + '</code></span>'
       : '<span>No model selected yet.</span>';
   return '<section class="model-manager-card" aria-labelledby="model-manager-title">' +
-    '<div class="model-manager-heading"><div><h2 id="model-manager-title">Model Manager</h2><p>Browse chat models and choose your preferred model. Browsing does not use AI credits.</p></div>' +
+    '<div class="model-manager-heading"><div><h2 id="model-manager-title">Model Manager</h2><p>Only zero-cost OpenRouter models are shown. Paid models are excluded.</p></div>' +
     '<button type="button" class="model-refresh" data-action="refresh-models" ' + (modelState.loading ? 'disabled' : '') + '>Refresh</button></div>' +
     '<div class="model-selected" aria-live="polite"><span>Preferred model</span>' + selectedText + '</div>' +
     '<label class="model-search-label" for="model-search">Search models</label><input id="model-search" class="model-search" type="search" autocomplete="off" placeholder="Search by model name or ID" value="' + escapeHtml(modelState.query || '') + '">' +
     '<p class="model-count">' + (modelState.loading ? 'Refreshing catalogue…' : (modelState.filteredCount ?? 0) + ' matching chat models') + '</p>' +
     '<div class="model-results" id="model-results" aria-live="polite">' + results + '</div>' +
-    '<p class="model-disclaimer">Pricing is shown in USD per 1 million tokens when supplied by OpenRouter. Actual provider availability and final costs can vary. Selecting a model only saves its ID; it does not send a generation request.</p>' +
+    '<p class="model-disclaimer">Pricing is shown in USD per 1 million tokens when supplied by OpenRouter. Actual provider availability and final costs can vary. Only models with zero listed input and output prices or an explicit :free ID are selectable. Availability and free-tier limits are controlled by OpenRouter.</p>' +
     (modelState.error && models.length ? '<p class="model-feedback" role="alert">' + escapeHtml(modelState.error) + '</p>' : '') + '</section>';
 }
 export function renderAccountPage(accountStatus = { active: false, label: "" }, accountMessage = "") {
@@ -146,8 +146,8 @@ export function renderAccountPage(accountStatus = { active: false, label: "" }, 
     '<main class="simple-page"><header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>',
     '<section class="simple-page-content"><button class="page-back" type="button" data-action="settings">← Settings</button><h1>OpenRouter API</h1><p>Connect and manage your API key.</p>',
     '<section class="account-card" aria-labelledby="account-title"><h2 id="account-title">OpenRouter API</h2>',
-    '<p>Connect your own OpenRouter key to enable future AI features.</p>',
-    '<p class="account-security-note">Your key stays in memory for this page session only. It is not saved to browser storage and must be entered again after a reload. A key is still accessible to the running browser while active.</p>',
+    '<p>Connect your own OpenRouter key. It is saved locally in encrypted browser storage and reused for chat.</p>',
+    '<p class="account-security-note">Your key is encrypted locally in this browser and reused after reload. It is never sent to GitHub or included in conversation data. This browser storage is not equivalent to Android Keystore.</p>',
     '<div class="account-status ' + (accountStatus.active ? 'is-active' : '') + '" role="status" aria-live="polite"><span class="account-status-dot"></span><span>' + status + '</span></div>',
     controls, '<p class="account-feedback" role="status" aria-live="polite">' + escapeHtml(accountMessage) + '</p>',
     '<a class="account-help-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Manage OpenRouter keys ↗</a></section></section></main>'

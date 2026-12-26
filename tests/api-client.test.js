@@ -184,14 +184,14 @@ test("generation parameters are validated before network access", async () => {
   assert.equal(calls, 0);
 });
 
-test("provider error body is not exposed to the caller", async () => {
+test("provider rejection details are surfaced without exposing request credentials", async () => {
   const client = createProviderClient({
     fetchImpl: async () => response({ error: { message: "sensitive-provider-detail" } }, { status: 400, ok: false })
   });
   await assert.rejects(
     client.createChatCompletion({ apiKey: "k", model: "m", messages: [{ role: "user", content: "x" }] }),
     (error) => error.code === "API_PROVIDER_REJECTED_REQUEST" &&
-      !error.message.includes("sensitive-provider-detail")
+      error.message.includes("sensitive-provider-detail") && !error.message.includes("Bearer k")
   );
 });
 

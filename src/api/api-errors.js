@@ -26,9 +26,10 @@ export function createApiError(response, payload = {}) {
     });
   }
   if (status >= 400) {
-    return new ApiRequestError("The AI provider rejected the request.", {
-      code: "API_PROVIDER_REJECTED_REQUEST", status
-    });
+    const detail = typeof payload?.error?.message === "string" ? payload.error.message.trim().slice(0, 400) : "";
+    const providerCode = typeof payload?.error?.code === "string" ? payload.error.code.trim().slice(0, 80) : "";
+    const message = detail ? `OpenRouter rejected the request (${status}): ${detail}${providerCode ? ` [${providerCode}]` : ""}` : `OpenRouter rejected the request (HTTP ${status}). Check the selected free model and account limits.`;
+    return new ApiRequestError(message, { code: "API_PROVIDER_REJECTED_REQUEST", status });
   }
   return new ApiRequestError("The AI provider returned an unexpected response.", {
     code: "API_UNEXPECTED_RESPONSE", status

@@ -163,7 +163,7 @@ export function createUiModule() {
       render();
       try {
         await accountActivation.activate(key);
-        accountMessage = "API key validated and activated for this session.";
+        accountMessage = "API key validated and saved securely on this device.";
       } catch (error) {
         accountMessage = error?.message || "Could not activate this API key.";
       }
@@ -374,8 +374,8 @@ export function createUiModule() {
           }
           return;
         case "deactivate-key":
-          accountActivation?.deactivate();
-          accountMessage = "API key deactivated and cleared from this session.";
+          void accountActivation?.deactivate().then(() => { accountMessage = "API key deactivated and removed from this device."; render(); }).catch(error => { accountMessage = error.message || "Could not remove the saved key."; render(); });
+          accountMessage = "Removing saved API key…";
           render();
           return;
         default:

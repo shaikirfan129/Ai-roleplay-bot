@@ -6,14 +6,15 @@ import {
 } from "./record-validation.js";
 
 export const DATABASE_NAME = "roleforge-local";
-export const DATABASE_VERSION = 1;
+export const DATABASE_VERSION = 2;
 
 const STORES = Object.freeze({
   characters: "characters",
   conversations: "conversations",
   assets: "assets",
   settings: "settings",
-  meta: "meta"
+  meta: "meta",
+  credentials: "credentials"
 });
 
 function requestValue(request) {
@@ -42,7 +43,7 @@ export function openRoleForgeDatabase(indexedDBRef = globalThis.indexedDB) {
       const db = request.result;
       for (const storeName of Object.values(STORES)) {
         if (!db.objectStoreNames.contains(storeName)) {
-          const options = storeName === "settings" || storeName === "meta"
+          const options = storeName === "settings" || storeName === "meta" || storeName === "credentials"
             ? { keyPath: "key" }
             : { keyPath: "id" };
           const store = db.createObjectStore(storeName, options);
@@ -164,6 +165,19 @@ export function createLocalStorage({ indexedDBRef, databaseName = DATABASE_NAME 
     listAssets: () => list(STORES.assets),
     deleteAsset: (id) => remove(STORES.assets, id),
 
+    async saveCredential(key, value) {
+      if (typeof key !== "string" || !key.trim()) throw new TypeError("Credential key is required.");
+      await put(STORES.credentials, { key, value });
+      return true;
+    },
+    async getCredential(key) {
+      const record = await get(STORES.credentials, key);
+      return record ? record.value : undefined;
+    },
+    async deleteCredential(key) {
+      await remove(STORES.credentials, key);
+    },
+
     async setSetting(key, value) {
       const record = {
         key: validateSettingKey(key),
@@ -198,7 +212,7 @@ function openNamedDatabase(indexedDBRef = globalThis.indexedDB, name) {
       const db = request.result;
       for (const storeName of Object.values(STORES)) {
         if (!db.objectStoreNames.contains(storeName)) {
-          const options = storeName === "settings" || storeName === "meta"
+          const options = storeName === "settings" || storeName === "meta" || storeName === "credentials"
             ? { keyPath: "key" }
             : { keyPath: "id" };
           const store = db.createObjectStore(storeName, options);

@@ -10,7 +10,7 @@ const sample = {
   description: "A test chat model",
   context_length: 128000,
   architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
-  pricing: { prompt: "0.000001", completion: "0.000002" },
+  pricing: { prompt: "0", completion: "0" },
   supported_parameters: ["tools"]
 };
 const response = (payload, status = 200) => ({
@@ -25,7 +25,7 @@ test("model normalization validates required fields and safely maps optional met
   assert.equal(model.name, sample.name);
   assert.equal(model.contextLength, 128000);
   assert.deepEqual(model.inputModalities, ["text", "image"]);
-  assert.equal(model.promptPrice, 0.000001);
+  assert.equal(model.promptPrice, 0);
   assert.equal(model.supportsTools, true);
   assert.equal(normalizeModel({ id: "missing-name" }), null);
   assert.equal(normalizeModel({ id: "bad", name: "Bad", context_length: -1 }).contextLength, null);
@@ -61,17 +61,19 @@ test("catalog client normalizes HTTP, invalid JSON and network failures", async 
   await assert.rejects(network.list(), (error) => error.code === "MODEL_CATALOG_NETWORK_ERROR");
 });
 
-test("model manager searches, selects and persists only the model ID", async () => {
+test("model manager excludes paid models, auto-selects a free model and persists only its ID", async () => {
   const settings = new Map();
   const storage = {
     async getSetting(key) { return settings.get(key); },
     async setSetting(key, value) { settings.set(key, value); },
     async deleteSetting(key) { settings.delete(key); }
   };
-  const manager = createModelManager({ storage, catalogClient: { async list() { return [normalizeModel(sample), normalizeModel({ ...sample, id: "google/gemini-test", name: "Gemini Test" })]; } } });
+  const manager = createModelManager({ storage, catalogClient: { async list() { return [normalizeModel({ ...sample, id: "paid/model", pricing: { prompt: "0.00001", completion: "0.00002" } }), normalizeModel(sample), normalizeModel({ ...sample, id: "google/gemini-test", name: "Gemini Test" })]; } } });
   await manager.initialize();
   await manager.refresh();
+  assert.equal(manager.search("paid/model").length, 0);
   assert.equal(manager.search("GEMINI")[0].id, "google/gemini-test");
+  assert.equal(manager.selectedModelId, "openai/gpt-test");
   assert.equal(manager.search("openai/gpt").length, 1);
   await manager.select("openai/gpt-test");
   assert.equal(manager.selectedModel.name, "GPT Test");

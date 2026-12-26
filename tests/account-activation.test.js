@@ -1,4 +1,5 @@
 import test from "node:test";
+import { webcrypto } from "node:crypto";
 import assert from "node:assert/strict";
 import { createCredentialSession } from "../src/account/credential-session.js";
 import { createOpenRouterKeyValidator } from "../src/account/openrouter-key-validator.js";
@@ -32,11 +33,19 @@ test("validator normalizes invalid credentials, rate limits, network and malform
   await assert.rejects(malformed(key), error => error.code === "ACCOUNT_INVALID_RESPONSE");
 });
 
-test("session activation validates format, never exposes key and deactivation clears it", async () => {
+test("session activation validates, encrypts locally, restores after restart and deactivates", async () => {
   let validatedKey = "";
+  const records = new Map();
+  const storage = {
+    async saveCredential(id, value) { records.set(id, value); },
+    async getCredential(id) { return records.get(id); },
+    async deleteCredential(id) { records.delete(id); }
+  };
   const session = createCredentialSession({
     validator: async value => { validatedKey = value; return { valid: true, label: "Test key", limit: 10, limitRemaining: 9 }; },
-    apiClient: { createChatCompletion: async options => ({ content: "ok", receivedKey: options.apiKey }) }
+    apiClient: { createChatCompletion: async options => ({ content: "ok", receivedKey: options.apiKey }) },
+    storage,
+    cryptoRef: webcrypto
   });
   assert.deepEqual(session.status, { active: false, label: "", limit: null, limitRemaining: null });
   await assert.rejects(session.activate("not-a-key"), error => error.code === "ACCOUNT_INVALID_KEY_FORMAT");
@@ -46,20 +55,29 @@ test("session activation validates format, never exposes key and deactivation cl
   const completion = await session.createChatCompletion({ model: "test", messages: [{ role: "user", content: "hello" }] });
   assert.equal(completion.receivedKey, key);
   assert.equal(session.status.active, true);
-  session.deactivate();
-  assert.deepEqual(session.status, { active: false, label: "", limit: null, limitRemaining: null });
+  const stored = records.get("openrouter-api-key");
+  assert.ok(stored?.encrypted?.ciphertext);
+  assert.equal(JSON.stringify(stored).includes(key), false);
+  const restored = createCredentialSession({ validator: async () => ({ valid: true }), apiClient: { createChatCompletion: async options => ({ receivedKey: options.apiKey }) }, storage, cryptoRef: webcrypto });
+  await restored.initialize();
+  assert.equal(restored.status.active, true);
+  assert.equal((await restored.createChatCompletion({})).receivedKey, key);
+  await restored.deactivate();
+  await session.deactivate();
+  assert.deepEqual(restored.status, { active: false, label: "", limit: null, limitRemaining: null });
   await assert.rejects(session.createChatCompletion({}), error => error.code === "ACCOUNT_NOT_ACTIVE");
 });
 
 test("failed validation never activates or retains a credential", async () => {
-  const session = createCredentialSession({ validator: async () => { throw new Error("rejected"); } });
+  const storage = { async saveCredential() { throw new Error("should not save"); }, async getCredential() {}, async deleteCredential() {} };
+  const session = createCredentialSession({ validator: async () => { throw new Error("rejected"); }, storage, cryptoRef: webcrypto });
   await assert.rejects(session.activate(key));
   assert.equal(session.status.active, false);
 });
 
-test("account module registers activation service after API client is ready", () => {
-  const app = { apiClient: { createChatCompletion() {} }, setAccountActivation(service) { this.accountActivation = service; } };
+test("account module restores credentials before registering activation service", async () => {
+  const app = { apiClient: { createChatCompletion() {} }, storage: { async getCredential() { return undefined; }, async saveCredential() {}, async deleteCredential() {} }, setAccountActivation(service) { this.accountActivation = service; } };
   const module = createAccountModule({ fetchImpl: async () => jsonResponse({ data: {} }) });
-  module.init({ app });
+  await module.init({ app });
   assert.equal(typeof app.accountActivation.activate, "function");
 });
