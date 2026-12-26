@@ -193,10 +193,22 @@ Open http://localhost:4173 for local browser testing.
 - Added IndexedDB schema v2 with a dedicated `credentials` object store, separate from ordinary settings and conversation records.
 - OpenRouter API key is encrypted using AES-GCM with a non-extractable Web Crypto key persisted locally in IndexedDB. Credential activation validates first, encrypts and persists before marking active; app startup restores the credential automatically; deactivation removes the saved credential.
 - The key is not committed to GitHub and is not stored in chat transcripts, normal settings, localStorage or sessionStorage. Browser-local encryption protects the stored value against casual database inspection but is not equivalent to Android Keystore and does not protect against malicious same-origin JavaScript/XSS.
-- Model Manager now filters to models with zero listed input/output prices or explicit `:free` IDs, rejects paid-model selection, and automatically selects an available free model when the saved selection is absent or paid.
+- Model Manager now strictly filters to OpenRouter model IDs ending in `:free`; zero listed input/output prices alone do not qualify. Paid and unmarked zero-price models are excluded from listing and selection. The selected model ID remains persisted locally.
 - OpenRouter 4xx errors now show a bounded provider rejection detail and HTTP status without exposing request credentials.
 - Chromium acceptance verifies encrypted credential persistence across reload, automatic restoration, deactivation/removal, and a full mocked normal-chat generation with the restored credential path. Free-only selection is covered by unit and browser tests.
 - No real user API key was accessed, no live generation was performed, and no paid model request was made. User should refresh the deployed PWA and re-enter the key once after this update if required.
 - Physical Android Chrome smoke test and live free-model request using the user's key remain pending user confirmation.
 
 **Next task: Module 08 — Roleplay Engine.** Preserve the working Module 07 normal-chat path and integrate roleplay as a distinct mode using the same app-owned conversation lifecycle. Do not duplicate transcript storage.
+
+
+## Model Manager free-tier correction
+
+- PR #19: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/19 — merged.
+- Merge commit: `4f637629b15bf7d28e13559d8bc26c8d2115f972`.
+- Only model IDs explicitly ending in `:free` are now selectable. This fixes the previous permissive check that treated every zero-priced model as free.
+- Model context length remains visible as model capacity; it is not account token balance. Price fields remain catalogue pricing metadata, not proof of free-tier eligibility.
+- Added regression coverage for zero-priced models without the `:free` suffix.
+- PWA cache bumped to `roleforge-shell-v17`.
+- PR acceptance CI run #155 passed, including syntax and Chromium checks.
+- Post-merge CI and Pages deployment were started; confirm their completion before considering the release fully verified.
