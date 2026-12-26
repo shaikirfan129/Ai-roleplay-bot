@@ -95,7 +95,7 @@ Automated tests cover:
 - Static-PWA warning remains: the active key is accessible to the running browser and page scripts. This is not secure server-side secret storage.
 - Physical Android Chrome smoke test after this merge remains pending user confirmation.
 
-Modules 05 and 06 are complete; see the verified sections below. The next task is Module 07 — Normal Chat Engine.
+Modules 05, 06 and 07 are complete; see the verified sections below. The next task is Module 08 — Roleplay Engine.
 
 ## Completed module — Module 05 Model Manager
 
@@ -116,7 +116,7 @@ Modules 05 and 06 are complete; see the verified sections below. The next task i
 - Successful GitHub Pages deployment: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51761163177.
 - User confirmed the redesigned Settings pages work on Android. This is a user-confirmed physical-device smoke test of the deployed Settings redesign.
 
-**Next task: Module 07 — Normal Chat Engine.** Preserve the provider manager, model manager and account/API interfaces. Do not begin the Roleplay Engine (Module 08) prematurely.
+**Next task: Module 08 — Roleplay Engine.** Preserve the normal-chat conversation service and transcript model. Integrate Module 08 with the existing app-owned conversation history; do not duplicate or replace Module 07 persistence.
 
 ## Development rules
 
@@ -157,4 +157,27 @@ Open http://localhost:4173 for local browser testing.
 - Physical Android-device smoke test for this release remains pending user confirmation.
 - Module plan: [docs/MODULE_06_PLAN.md](./docs/MODULE_06_PLAN.md).
 
-**Current next task: Module 07 — Normal Chat Engine.** Before coding, inspect the merged main branch and Module 03 API, Module 04 activation, Module 05 model manager and Module 06 provider manager contracts. Keep changes incremental and add mocked unit/Chromium acceptance tests. Do not claim the custom provider can generate until credential activation and the request path are implemented and tested.
+**Current next task: Module 08 — Roleplay Engine.** Before coding, inspect the merged Module 07 conversation interfaces alongside Modules 03–06. Integrate roleplay as a distinct conversation mode using the app-owned transcript and existing account/model/provider services. Keep Module 07 normal chat behavior intact and add mocked unit/Chromium acceptance tests.
+
+
+## Completed module — Module 07 Normal Chat
+
+- PR #16: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/16
+- Feature branch: `module-07-normal-chat`.
+- Squash merge commit: `899ae534afbd0cc667acdebbf1256025894e8281`.
+- Final tested head: `1a36a246d56beb61cde92011227c50714ffbd852`.
+- Passing acceptance CI run #145: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51897918969.
+- `npm run check` passed. `npm test` passed: 78 tests, 0 failures.
+- Real Chromium acceptance includes normal chat end-to-end: mocked OpenRouter key activation, model selection, streamed response, IndexedDB persistence, reopening a saved conversation, and deletion.
+- Added app-owned conversation service exposed as `app.conversationService`, initialized after storage, account activation, model manager, and provider manager.
+- Conversation lifecycle: create, list, open/resume, append and delete. Titles derive from the first user message; messages retain timestamps and model attribution.
+- Model is resolved at each turn. Assistant messages retain the model used for that turn, while the transcript remains app-owned and model-independent.
+- OpenRouter SSE streaming with incremental UI rendering, automatic scroll to latest message, stop/cancellation, partial response preservation, retry and regenerate controls, and error state.
+- Preserved the existing guided `roleplay` entry command; Module 08 remains a separate feature.
+- Updated conversation validation to retain optional message metadata while remaining compatible with older `{ sender, text }` records.
+- Updated PWA shell cache to v14.
+- Credential security preserved: all generation calls use the existing `app.accountActivation.createChatCompletion()` path. The key remains in the runtime-only account session and is never copied into Module 07, IndexedDB, localStorage, sessionStorage, logs, or transcripts.
+- CI used mocked credentials and provider responses. No live/paid model-generation request was made and the user's local key was not accessed. Physical Android Chrome smoke test remains pending user confirmation.
+- Module plan: [docs/MODULE_07_PLAN.md](./docs/MODULE_07_PLAN.md).
+
+**Current next task: Module 08 — Roleplay Engine.** Keep Module 07 stable; Module 08 must reuse its app-owned conversation lifecycle and preserve transcript history when switching modes or models.
