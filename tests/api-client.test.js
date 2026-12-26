@@ -210,9 +210,9 @@ test("Fetch TypeError network failures are normalized instead of leaking raw err
 test("SSE streaming emits incremental tokens and returns the assembled completion", async () => {
   const encoder = new TextEncoder();
   const frames = [
-    'data: {"id":"stream-1","model":"provider/model","choices":[{"delta":{"content":"Hello "}}]}\\n\\n',
-    'data: {"choices":[{"delta":{"content":"world."}}]}\\n\\n',
-    'data: [DONE]\\n\\n'
+    'data: {"id":"stream-1","model":"provider/model","choices":[{"delta":{"content":"Hello "}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"world."}}]}\n\n',
+    'data: [DONE]\n\n'
   ];
   const body = new ReadableStream({
     start(controller) {
