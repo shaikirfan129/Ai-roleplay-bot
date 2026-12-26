@@ -224,6 +224,8 @@ test("real Chromium: model catalogue search, selection and preference survive re
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /Model Manager/ }).click();
   await page.getByRole("heading", { name: "Model Manager" }).first().waitFor();
+  await page.getByText("Context capacity: 64,000 tokens").waitFor();
+  await page.getByText(/Listed input price:/).first().waitFor();
   assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
   assert.equal(await page.locator('[data-model-id="google/zero-price-unmarked"]').count(), 0);
   await page.locator("#model-search").fill("gemini");
