@@ -7,6 +7,7 @@ import { createApiModule } from "../api/api-module.js";
 import { createAccountModule } from "../account/account-module.js";
 import { createModelModule } from "../models/model-module.js";
 import { createProviderModule } from "../providers/provider-module.js";
+import { createConversationModule } from "../conversations/conversation-module.js";
 import { createUiModule } from "../ui/ui-module.js";
 
 let appInstance = null;
@@ -20,12 +21,14 @@ export function createApp({ config: configOverrides = {}, storage: storageOption
   let accountActivation = null;
   let modelManager = null;
   let providerManager = null;
+  let conversationService = null;
 
   modules.register(createStorageModule(storageOptions));
   modules.register(createApiModule(apiOptions));
   modules.register(createAccountModule());
   modules.register(createModelModule());
   modules.register(createProviderModule());
+  modules.register(createConversationModule());
   modules.register(createUiModule());
   let started = false;
 
@@ -38,9 +41,11 @@ export function createApp({ config: configOverrides = {}, storage: storageOption
     get accountActivation() { return accountActivation; },
     get modelManager() { return modelManager; },
     get providerManager() { return providerManager; },
+    get conversationService() { return conversationService; },
     setAccountActivation(service) { accountActivation = service; },
     setModelManager(service) { modelManager = service; },
     setProviderManager(service) { providerManager = service; },
+    setConversationService(service) { conversationService = service; },
     setApiClient(client) { apiClient = client; },
     setStorage(service) { storageService = service; },
     get started() { return started; },
