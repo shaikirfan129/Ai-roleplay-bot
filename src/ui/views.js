@@ -74,7 +74,8 @@ export function renderChat({ messages, characterName, profileImage, roleplayStep
         <span class="connection-dot" aria-label="Chat interface"></span>
       </header>
       <section class="chat-messages" aria-live="polite">
-        ${messages.map(renderMessage).join("")}
+        \${messages.map(renderMessage).join("")}
+        \${!busy && messages.some(message => message.sender === "assistant") ? "<div class=\\"chat-message-actions\\"><button type=\\"button\\" data-action=\\"retry-last\\">Retry last response</button><button type=\\"button\\" data-action=\\"regenerate-last\\">Regenerate</button></div>" : ""}
         ${roleplayStep === "image" ? `
           <label class="image-upload">
             <span>＋</span><strong>Upload character picture</strong>
