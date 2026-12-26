@@ -37,7 +37,11 @@ test("conversation records validate message shape", () => {
     messages: [{ sender: "user", text: "Hello" }]
   });
   assert.equal(record.messages.length, 1);
+  assert.equal(record.messages[0].sender, "user");
   assert.equal(record.schemaVersion, STORAGE_SCHEMA_VERSION);
+  const attributed = validateConversation({ id: "chat-2", messages: [{ sender: "assistant", text: "Hi", id: "m1", modelId: "test/model", createdAt: "2026-01-01T00:00:00.000Z", interrupted: true }] });
+  assert.equal(attributed.messages[0].modelId, "test/model");
+  assert.equal(attributed.messages[0].interrupted, true);
 });
 
 test("setting keys must be non-empty strings", () => {
@@ -106,6 +110,10 @@ test("conversation create, read, update, list and delete work", async () => {
   assert.equal(updated.createdAt, created.createdAt);
   assert.equal((await storage.listConversations()).length, 1);
   assert.equal((await storage.getConversation("chat-1")).messages.length, 2);
+  await storage.saveConversation({ id: "chat-1", messages: [{ sender: "assistant", text: "Streamed", id: "m2", modelId: "test/model", interrupted: true }] });
+  const attributed = await storage.getConversation("chat-1");
+  assert.equal(attributed.messages[0].modelId, "test/model");
+  assert.equal(attributed.messages[0].interrupted, true);
 
   await storage.deleteConversation("chat-1");
   assert.equal(await storage.getConversation("chat-1"), undefined);
