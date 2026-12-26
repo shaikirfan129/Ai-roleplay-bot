@@ -1,83 +1,103 @@
 import test from "node:test";
-import { webcrypto } from "node:crypto";
 import assert from "node:assert/strict";
 import { createCredentialSession } from "../src/account/credential-session.js";
-import { createOpenRouterKeyValidator } from "../src/account/openrouter-key-validator.js";
 import { createAccountModule } from "../src/account/account-module.js";
 
-const key = `sk-or-v1-${"a".repeat(64)}`;
-const jsonResponse = (data, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => data });
+const dummyKey = "roleforge-dummy-key-for-mocked-tests";
 
-test("key validator calls only the non-generation key information endpoint", async () => {
-  let request;
-  const validate = createOpenRouterKeyValidator({ fetchImpl: async (url, options) => {
-    request = { url, options };
-    return jsonResponse({ data: { label: "RoleForge test", limit: 5, limit_remaining: 4.5 } });
-  }});
-  const result = await validate(key);
-  assert.equal(request.url, "https://openrouter.ai/api/v1/key");
-  assert.equal(request.options.method, "GET");
-  assert.equal(request.options.headers.Authorization, `Bearer ${key}`);
-  assert.equal(request.options.cache, "no-store");
-  assert.deepEqual(result, { valid: true, label: "RoleForge test", limit: 5, limitRemaining: 4.5 });
-});
-
-test("validator normalizes invalid credentials, rate limits, network and malformed payloads", async () => {
-  for (const [status, code] of [[401, "ACCOUNT_KEY_REJECTED"], [429, "ACCOUNT_RATE_LIMITED"], [503, "ACCOUNT_PROVIDER_ERROR"]]) {
-    const validate = createOpenRouterKeyValidator({ fetchImpl: async () => jsonResponse({}, status) });
-    await assert.rejects(validate(key), error => error.code === code);
-  }
-  const network = createOpenRouterKeyValidator({ fetchImpl: async () => { throw new TypeError("offline"); } });
-  await assert.rejects(network(key), error => error.code === "ACCOUNT_NETWORK_ERROR");
-  const malformed = createOpenRouterKeyValidator({ fetchImpl: async () => jsonResponse({ nope: true }) });
-  await assert.rejects(malformed(key), error => error.code === "ACCOUNT_INVALID_RESPONSE");
-});
-
-test("session activation validates, encrypts locally, restores after restart and deactivates", async () => {
-  let validatedKey = "";
+function memoryStorage() {
   const records = new Map();
-  const storage = {
+  return {
+    records,
     async saveCredential(id, value) { records.set(id, value); },
     async getCredential(id) { return records.get(id); },
     async deleteCredential(id) { records.delete(id); }
   };
-  const session = createCredentialSession({
-    validator: async value => { validatedKey = value; return { valid: true, label: "Test key", limit: 10, limitRemaining: 9 }; },
-    apiClient: { createChatCompletion: async options => ({ content: "ok", receivedKey: options.apiKey }) },
-    storage,
-    cryptoRef: webcrypto
+}
+
+test("StoryForge pattern: dummy key saves, reads back, restores after restart, and removes", async () => {
+  const storage = memoryStorage();
+  let receivedAuthorization = "";
+  const apiClient = {
+    async createChatCompletion(options) {
+      receivedAuthorization = "Bearer " + options.apiKey;
+      return { content: "Mocked answer" };
+    }
+  };
+
+  const first = createCredentialSession({ apiClient, storage });
+  assert.equal(first.status.active, false);
+  await first.activate("  " + dummyKey + "  ");
+  assert.equal(first.status.active, true);
+  assert.equal(await storage.getCredential("openrouter-api-key"), dummyKey);
+
+  const restarted = createCredentialSession({ apiClient, storage });
+  await restarted.initialize();
+  assert.equal(restarted.status.active, true);
+  const result = await restarted.createChatCompletion({
+    model: "test/mock:free",
+    messages: [{ role: "user", content: "Hello" }]
   });
-  assert.deepEqual(session.status, { active: false, label: "", limit: null, limitRemaining: null });
-  await assert.rejects(session.activate("not-a-key"), error => error.code === "ACCOUNT_INVALID_KEY_FORMAT");
-  await session.activate(key);
-  assert.equal(validatedKey, key);
-  assert.deepEqual(session.status, { active: true, label: "Test key", limit: 10, limitRemaining: 9 });
-  const completion = await session.createChatCompletion({ model: "test", messages: [{ role: "user", content: "hello" }] });
-  assert.equal(completion.receivedKey, key);
-  assert.equal(session.status.active, true);
-  const stored = records.get("openrouter-api-key");
-  assert.ok(stored?.encrypted?.ciphertext);
-  assert.equal(JSON.stringify(stored).includes(key), false);
-  const restored = createCredentialSession({ validator: async () => ({ valid: true }), apiClient: { createChatCompletion: async options => ({ receivedKey: options.apiKey }) }, storage, cryptoRef: webcrypto });
-  await restored.initialize();
-  assert.equal(restored.status.active, true);
-  assert.equal((await restored.createChatCompletion({})).receivedKey, key);
-  await restored.deactivate();
-  await session.deactivate();
-  assert.deepEqual(restored.status, { active: false, label: "", limit: null, limitRemaining: null });
-  await assert.rejects(session.createChatCompletion({}), error => error.code === "ACCOUNT_NOT_ACTIVE");
+  assert.equal(result.content, "Mocked answer");
+  assert.equal(receivedAuthorization, "Bearer " + dummyKey);
+
+  await restarted.deactivate();
+  assert.equal(await storage.getCredential("openrouter-api-key"), undefined);
+  assert.equal(restarted.status.active, false);
+  await assert.rejects(restarted.createChatCompletion({}), error => error.code === "ACCOUNT_NOT_ACTIVE");
 });
 
-test("failed validation never activates or retains a credential", async () => {
-  const storage = { async saveCredential() { throw new Error("should not save"); }, async getCredential() {}, async deleteCredential() {} };
-  const session = createCredentialSession({ validator: async () => { throw new Error("rejected"); }, storage, cryptoRef: webcrypto });
-  await assert.rejects(session.activate(key));
-  assert.equal(session.status.active, false);
+test("key is re-read from persistent storage for each chat request", async () => {
+  const storage = memoryStorage();
+  const received = [];
+  const session = createCredentialSession({
+    storage,
+    apiClient: { async createChatCompletion(options) { received.push(options.apiKey); return { content: "ok" }; } }
+  });
+  await session.activate(dummyKey);
+  await storage.saveCredential("openrouter-api-key", "replacement-dummy-key");
+  await session.createChatCompletion({ model: "test/mock:free", messages: [{ role: "user", content: "Hi" }] });
+  assert.deepEqual(received, ["replacement-dummy-key"]);
 });
 
-test("account module restores credentials before registering activation service", async () => {
-  const app = { apiClient: { createChatCompletion() {} }, storage: { async getCredential() { return undefined; }, async saveCredential() {}, async deleteCredential() {} }, setAccountActivation(service) { this.accountActivation = service; } };
-  const module = createAccountModule({ fetchImpl: async () => jsonResponse({ data: {} }) });
+test("native runtime refuses insecure browser fallback when native bridge is missing", async () => {
+  const storage = memoryStorage();
+  const platformRef = { Capacitor: { isNativePlatform: () => true } };
+  const session = createCredentialSession({ storage, platformRef });
+  await assert.rejects(session.activate(dummyKey), error => error.code === "ACCOUNT_NATIVE_STORAGE_UNAVAILABLE");
+  assert.equal(storage.records.size, 0);
+});
+
+test("native runtime delegates get, set and remove to the secure bridge", async () => {
+  const records = new Map();
+  const platformRef = {
+    Capacitor: { isNativePlatform: () => true },
+    RoleForgeSecureStorage: {
+      async get(key) { return records.get(key) || ""; },
+      async set(key, value) { records.set(key, value); },
+      async remove(key) { records.delete(key); }
+    }
+  };
+  const session = createCredentialSession({ storage: memoryStorage(), platformRef,
+    apiClient: { async createChatCompletion(options) { return { receivedKey: options.apiKey }; } }
+  });
+  await session.activate(dummyKey);
+  const restarted = createCredentialSession({ storage: memoryStorage(), platformRef });
+  await restarted.initialize();
+  assert.equal(restarted.status.active, true);
+  await restarted.deactivate();
+  assert.equal(records.has("openrouter-api-key"), false);
+});
+
+test("account module restores credentials before registering the account service", async () => {
+  const storage = memoryStorage();
+  await storage.saveCredential("openrouter-api-key", dummyKey);
+  const app = {
+    apiClient: { createChatCompletion() {} },
+    storage,
+    setAccountActivation(service) { this.accountActivation = service; }
+  };
+  const module = createAccountModule();
   await module.init({ app });
-  assert.equal(typeof app.accountActivation.activate, "function");
+  assert.equal(app.accountActivation.status.active, true);
 });
