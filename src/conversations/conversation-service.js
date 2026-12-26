@@ -90,7 +90,6 @@ export function createConversationService({ storage, accountActivation, modelMan
     const requestController = controller;
     const modelId = selectedModel;
     let streamedText = "";
-    let persistChain = Promise.resolve();
     const receiveToken = (token) => {
       streamedText += token;
       onToken?.(token);
