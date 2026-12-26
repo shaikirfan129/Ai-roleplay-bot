@@ -88,7 +88,7 @@ Automated tests cover:
 - Tested head: `b2fbdc14bbad64fb21d222534aad0c52d8385974`; all 51 tests passed, 0 failed.
 - Settings now includes OpenRouter API key entry, show/hide, validation, activation and deactivation.
 - Key validation uses the non-generation `GET https://openrouter.ai/api/v1/key` endpoint.
-- Credential remains in memory only and is not written to IndexedDB, localStorage or sessionStorage. It is cleared on deactivation and a fresh page session.
+- Initial Module 04 implementation kept the key in memory only. Follow-up PR #17 now persists it encrypted in a dedicated local IndexedDB credential store and restores it during app startup; see the verified credential/chat repair section below.
 - `app.accountActivation` provides activation status and a controlled `createChatCompletion()` method that passes the active key to Module 03 without persisting it.
 - Automated Chromium test uses a mocked key and verifies activation, masking/removal of the field, no key in local/session storage, deactivation and fresh-session behavior.
 - No real API key or paid model-generation request was used.
@@ -176,8 +176,27 @@ Open http://localhost:4173 for local browser testing.
 - Preserved the existing guided `roleplay` entry command; Module 08 remains a separate feature.
 - Updated conversation validation to retain optional message metadata while remaining compatible with older `{ sender, text }` records.
 - Updated PWA shell cache to v14.
-- Credential security preserved: all generation calls use the existing `app.accountActivation.createChatCompletion()` path. The key remains in the runtime-only account session and is never copied into Module 07, IndexedDB, localStorage, sessionStorage, logs, or transcripts.
+- Credential security preserved: all generation calls use the existing `app.accountActivation.createChatCompletion()` path. The key is encrypted in the dedicated credential store and only decrypted into the active runtime session; it is never stored in conversation records, settings, localStorage, sessionStorage, logs, or GitHub.
 - CI used mocked credentials and provider responses. No live/paid model-generation request was made and the user's local key was not accessed. Physical Android Chrome smoke test remains pending user confirmation.
 - Module plan: [docs/MODULE_07_PLAN.md](./docs/MODULE_07_PLAN.md).
 
 **Current next task: Module 08 — Roleplay Engine.** Keep Module 07 stable; Module 08 must reuse its app-owned conversation lifecycle and preserve transcript history when switching modes or models.
+
+
+## Follow-up repair — Persistent credentials and free chat
+
+- PR #17: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/17
+- Squash merge commit: `0cead58ca0fd5d1208996bff03862cb6454f6e02`.
+- Tested head: `10dba437d2a270a22c5523745c66372f030dc61f`.
+- Passing acceptance CI run #151: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51904403320.
+- `npm run check` passed; `npm test` passed: 78 tests, 0 failures.
+- Added IndexedDB schema v2 with a dedicated `credentials` object store, separate from ordinary settings and conversation records.
+- OpenRouter API key is encrypted using AES-GCM with a non-extractable Web Crypto key persisted locally in IndexedDB. Credential activation validates first, encrypts and persists before marking active; app startup restores the credential automatically; deactivation removes the saved credential.
+- The key is not committed to GitHub and is not stored in chat transcripts, normal settings, localStorage or sessionStorage. Browser-local encryption protects the stored value against casual database inspection but is not equivalent to Android Keystore and does not protect against malicious same-origin JavaScript/XSS.
+- Model Manager now filters to models with zero listed input/output prices or explicit `:free` IDs, rejects paid-model selection, and automatically selects an available free model when the saved selection is absent or paid.
+- OpenRouter 4xx errors now show a bounded provider rejection detail and HTTP status without exposing request credentials.
+- Chromium acceptance verifies encrypted credential persistence across reload, automatic restoration, deactivation/removal, and a full mocked normal-chat generation with the restored credential path. Free-only selection is covered by unit and browser tests.
+- No real user API key was accessed, no live generation was performed, and no paid model request was made. User should refresh the deployed PWA and re-enter the key once after this update if required.
+- Physical Android Chrome smoke test and live free-model request using the user's key remain pending user confirmation.
+
+**Next task: Module 08 — Roleplay Engine.** Preserve the working Module 07 normal-chat path and integrate roleplay as a distinct mode using the same app-owned conversation lifecycle. Do not duplicate transcript storage.
