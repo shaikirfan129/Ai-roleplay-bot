@@ -350,3 +350,15 @@ button { cursor: pointer; }
 .provider-endpoint-form input { width: 100%; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #071522; color: var(--text); }
 .provider-disclaimer { margin: 0; font-size: 12px; }
 .provider-status, .provider-feedback { margin-top: 16px; padding: 12px; border-radius: 10px; background: #0b1928; }
+
+/* Module 07 — normal conversation history and generation controls */
+.chat-error { margin: 0 14px 8px; padding: 10px 12px; border: 1px solid #8a4852; border-radius: 10px; color: #ffc0c8; background: #421d28; font-size: 12px; }
+.chat-generating { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; color: var(--muted); font-size: 12px; }
+.chat-generating button, .chat-message-actions button { padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; background: #14283b; color: var(--accent); }
+.chat-message-actions { display: flex; flex-wrap: wrap; gap: 8px; align-self: flex-start; padding-left: 36px; }
+.conversation-list { display: grid; gap: 9px; width: min(100%, 620px); margin-top: 20px; }
+.conversation-list-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #102033; color: var(--text); text-align: left; }
+.conversation-list-item > span:first-child { display: grid; flex: 1; min-width: 0; gap: 5px; }
+.conversation-list-item strong { overflow-wrap: anywhere; }
+.conversation-list-item small { color: var(--muted); font-size: 11px; }
+.conversation-delete { flex: 0 0 auto; padding: 7px 9px; border: 1px solid #75404a; border-radius: 8px; background: #351e28; color: #ffb8c2; }
