@@ -46,6 +46,7 @@ Provide a usable model catalogue and model-selection experience for RoleForge wh
 - [x] Missing/invalid saved model selection is handled safely.
 - [x] Loading, empty, error and disconnected-account states are clear and accessible.
 - [x] No credentials are stored or exposed by the model manager.
+- [x] Only model IDs explicitly ending in `:free` qualify as free; a zero price alone is insufficient.
 - [x] Existing account activation and Modules 01–03 behavior remain intact.
 - [x] Unit tests, browser tests, syntax checks and CI pass.
 - [x] No real model-generation request or paid request is used in acceptance tests.
@@ -70,3 +71,15 @@ The model catalogue is public metadata. It is separate from user credentials. Se
 - [x] Model Manager page contains catalogue/search/selection without API-key controls.
 - [x] Back navigation returns to Settings; five-tab bottom navigation remains intact.
 - [x] User verified the deployed layout on Android.
+
+
+## Free-tier eligibility correction — PR #19
+
+- PR #19: https://github.com/shaikirfan129/Ai-roleplay-bot/pull/19
+- Squash merge: `4f637629b15bf7d28e13559d8bc26c8d2115f972`.
+- Corrected eligibility: only OpenRouter model IDs ending in `:free` are listed/selectable. A model with zero listed prices but no `:free` suffix is excluded.
+- Updated UI copy and pricing disclaimer to distinguish model context capacity from pricing and free-tier eligibility.
+- Added unit and Chromium regression coverage for unmarked zero-priced models.
+- Updated service-worker cache to `roleforge-shell-v17`.
+- PR acceptance CI run #155 passed (syntax checks and core tests, including Chromium).
+- Post-merge main CI and GitHub Pages deployment are running; record their final results after completion.
