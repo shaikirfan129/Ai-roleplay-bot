@@ -62,8 +62,9 @@ export function createCredentialSession({ validator, apiClient, storage, cryptoR
       });
       return this.status;
     },
-    async activate(key) {
-      if (typeof key !== "string" || !/^sk-or-v1-[a-f0-9]{64}$/.test(key)) {
+    async activate(input) {
+      const key = typeof input === "string" ? input.trim() : "";
+      if (!/^sk-or-v1-[a-f0-9]{64}$/i.test(key)) {
         throw new ApiRequestError("Enter a valid OpenRouter API key.", { code: "ACCOUNT_INVALID_KEY_FORMAT" });
       }
       const result = await validator(key);
