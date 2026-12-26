@@ -148,13 +148,13 @@ test("real Chromium: Account settings saves dummy key, survives repeated reloads
   const persisted = await page.evaluate(() => JSON.stringify({ local: Object.fromEntries(Object.entries(localStorage)), session: Object.fromEntries(Object.entries(sessionStorage)) }));
   assert.equal(persisted.includes(apiKey), false);
   await page.locator('[data-screen="home"]').click();
-  await page.reload({ waitUntil: "networkidle" });
+  await page.goto(origin, { waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.getByText("Active · Saved on this device").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
   for (let cycle = 0; cycle < 4; cycle += 1) {
-    await page.reload({ waitUntil: "networkidle" });
+    await page.goto(origin, { waitUntil: "networkidle" });
     await page.locator('[data-screen="settings"]').click();
     await page.getByRole("button", { name: /OpenRouter API/ }).click();
     await page.getByText("Active · Saved on this device").waitFor();
@@ -169,7 +169,7 @@ test("real Chromium: Account settings saves dummy key, survives repeated reloads
   await page.locator("[data-action='deactivate-key']").click();
   await page.getByText("API key deactivated and removed from this device.").waitFor();
   await page.locator('[data-screen="home"]').click();
-  await page.reload({ waitUntil: "networkidle" });
+  await page.goto(origin, { waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.getByText("Not connected").waitFor();
