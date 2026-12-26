@@ -34,7 +34,7 @@ export function validateConversation(record) {
           typeof message.text !== "string") {
         throw new TypeError("Each message requires a valid sender and text.");
       }
-      return { sender: message.sender, text: message.text };
+      return { ...message, sender: message.sender, text: message.text };
     }),
     schemaVersion: STORAGE_SCHEMA_VERSION
   };

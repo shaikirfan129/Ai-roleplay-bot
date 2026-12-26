@@ -286,3 +286,83 @@ test("real Chromium: Provider Manager page selects providers and saves a safe en
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+
+test("real Chromium: Module 07 streams a normal chat, persists it, resumes and deletes it", async () => {
+  const page = await browser.newPage();
+  const apiKey = `sk-or-v1-${"b".repeat(64)}`;
+  const generationRequests = [];
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("https://openrouter.ai/api/v1/models**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ data: [{
+      id: "test/chat-model", name: "RoleForge Browser Test",
+      context_length: 32000,
+      architecture: { input_modalities: ["text"], output_modalities: ["text"] },
+      pricing: { prompt: "0", completion: "0" },
+      supported_parameters: []
+    }] })
+  }));
+  await page.route("https://openrouter.ai/api/v1/key", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ data: { label: "Module 07 test", limit: 1, limit_remaining: 1 } })
+  }));
+  await page.route("https://openrouter.ai/api/v1/chat/completions", async route => {
+    generationRequests.push({
+      authorization: route.request().headers().authorization,
+      body: JSON.parse(route.request().postData())
+    });
+    const body = [
+      'data: {"id":"browser-stream","model":"test/chat-model","choices":[{"delta":{"content":"Hello "}}]}\n\n',
+      'data: {"choices":[{"delta":{"content":"from RoleForge."}}]}\n\n',
+      'data: [DONE]\n\n'
+    ].join("");
+    await route.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body });
+  });
+
+  await page.goto(origin, { waitUntil: "networkidle" });
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("button", { name: /OpenRouter API/ }).click();
+  await page.locator("#openrouter-key").fill(apiKey);
+  await page.getByRole("button", { name: "Validate & activate" }).click();
+  await page.getByText("Active · Module 07 test").waitFor();
+
+  await page.locator('[data-action="settings"]').click().catch(() => {});
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("button", { name: /Model Manager/ }).click();
+  await page.locator('[data-model-id="test/chat-model"]').waitFor();
+  await page.locator('[data-model-id="test/chat-model"]').click();
+
+  await page.locator('[data-screen="home"]').click();
+  await page.locator('[data-action="open-chat"]').first().click();
+  await page.locator("[data-message-input]").fill("Hello there");
+  await page.locator("[data-chat-form] button[type=submit]").click();
+  await page.getByText("Hello from RoleForge.", { exact: true }).waitFor();
+
+  assert.equal(generationRequests.length, 1);
+  assert.equal(generationRequests[0].authorization, `Bearer ${apiKey}`);
+  assert.equal(generationRequests[0].body.stream, true);
+  assert.equal(generationRequests[0].body.model, "test/chat-model");
+
+  await page.locator('[data-screen="currentChats"]').click();
+  await page.locator("[data-conversation-id]").waitFor();
+  await page.locator("[data-conversation-id]").click();
+  await page.getByText("Hello from RoleForge.", { exact: true }).waitFor();
+
+  const persisted = await page.evaluate(async () => {
+    const { createLocalStorage } = await import("/src/storage/indexed-db.js");
+    const storage = createLocalStorage();
+    await storage.initialize();
+    const records = await storage.listConversations();
+    return records.some(record => record.messages.some(message => message.text === "Hello from RoleForge."));
+  });
+  assert.equal(persisted, true);
+  assert.deepEqual(errors, []);
+
+  await page.locator('[data-screen="currentChats"]').click();
+  await page.locator("[data-delete-conversation]").click();
+  await page.getByText("No saved conversations yet.").waitFor();
+  await page.close();
+});

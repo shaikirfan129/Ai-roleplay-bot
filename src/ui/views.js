@@ -54,12 +54,12 @@ function renderMessage(message) {
   return `
     <div class="message-row ${message.sender === "user" ? "user-message" : "assistant-message"}">
       ${message.sender === "assistant" ? '<div class="chat-avatar">R</div>' : ""}
-      <div class="message-bubble">${escapeHtml(message.text)}</div>
+      <div class="message-content"><div class="message-bubble">${escapeHtml(message.text)}</div>${message.createdAt ? `<time class="message-time" datetime="${escapeHtml(message.createdAt)}">${escapeHtml(new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time>` : ""}${message.interrupted ? '<small class="message-interrupted">Response stopped before completion</small>' : ""}</div>
     </div>
   `;
 }
 
-export function renderChat({ messages, characterName, profileImage, roleplayStep, active }) {
+export function renderChat({ messages, characterName, profileImage, roleplayStep, active, busy = false, error = "" }) {
   const avatar = profileImage
     ? `<img src="${profileImage}" alt="Character profile">`
     : "<span>R</span>";
@@ -75,6 +75,7 @@ export function renderChat({ messages, characterName, profileImage, roleplayStep
       </header>
       <section class="chat-messages" aria-live="polite">
         ${messages.map(renderMessage).join("")}
+        ${roleplayStep === "" && !busy && (messages.some(message => message.sender === "assistant") || (error && messages.some(message => message.sender === "user")) ) ? "<div class=\"chat-message-actions\"><button type=\"button\" data-action=\"retry-last\">Retry last response</button><button type=\"button\" data-action=\"regenerate-last\">Regenerate</button></div>" : ""}
         ${roleplayStep === "image" ? `
           <label class="image-upload">
             <span>＋</span><strong>Upload character picture</strong>
@@ -89,9 +90,11 @@ export function renderChat({ messages, characterName, profileImage, roleplayStep
           </div>
         ` : ""}
       </section>
+      ${error ? `<div class="chat-error" role="alert">${escapeHtml(error)}</div>` : ""}
+      ${busy ? '<div class="chat-generating" role="status">Generating response… <button type="button" data-action="stop-generation">Stop</button></div>' : ""}
       <form class="chat-composer" data-chat-form>
-        <input data-message-input autocomplete="off" placeholder="Message RoleForge…" aria-label="Message RoleForge">
-        <button type="submit" aria-label="Send message">↑</button>
+        <input data-message-input autocomplete="off" placeholder="Message RoleForge…" aria-label="Message RoleForge" ${busy ? "disabled" : ""}>
+        <button type="submit" aria-label="Send message" ${busy ? "disabled" : ""}>↑</button>
       </form>
     </main>
   `;
@@ -225,7 +228,7 @@ export function renderSimplePage(screen) {
   return `
     <main class="simple-page">
       <header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>
-      <section class="simple-page-content"><h1>${title}</h1><p>${description}</p><span class="page-status">Feature module not connected yet</span></section>
+      <section class="simple-page-content"><h1>${title}</h1><p>${description}</p>${screen === "currentChats" ? '<div data-conversation-list aria-live="polite"><p>Loading conversations…</p></div>' : '<span class="page-status">Feature module not connected yet</span>'}</section>
     </main>
   `;
 }

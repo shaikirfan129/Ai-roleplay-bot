@@ -205,3 +205,34 @@ test("Fetch TypeError network failures are normalized instead of leaking raw err
     (error) => error.code === "API_NETWORK_ERROR" && error.name === "ApiRequestError"
   );
 });
+
+
+test("SSE streaming emits incremental tokens and returns the assembled completion", async () => {
+  const encoder = new TextEncoder();
+  const frames = [
+    'data: {"id":"stream-1","model":"provider/model","choices":[{"delta":{"content":"Hello "}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"world."}}]}\n\n',
+    'data: [DONE]\n\n'
+  ];
+  const body = new ReadableStream({
+    start(controller) {
+      for (const frame of frames) controller.enqueue(encoder.encode(frame));
+      controller.close();
+    }
+  });
+  const client = createProviderClient({
+    fetchImpl: async (_url, options) => {
+      assert.equal(JSON.parse(options.body).stream, true);
+      return { ok: true, status: 200, body };
+    }
+  });
+  const tokens = [];
+  const result = await client.createChatCompletion({
+    apiKey: "runtime-only", model: "provider/model",
+    messages: [{ role: "user", content: "Say hello" }],
+    stream: true, onToken: token => tokens.push(token)
+  });
+  assert.deepEqual(tokens, ["Hello ", "world."]);
+  assert.equal(result.content, "Hello world.");
+  assert.equal(result.id, "stream-1");
+});
