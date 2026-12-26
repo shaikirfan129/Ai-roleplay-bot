@@ -96,6 +96,7 @@ export function createConversationService({ storage, accountActivation, modelMan
     };
 
     try {
+      await persist({ ...active, status: "generating", activeModelId: modelId });
       const messages = active.messages.map(message => ({ role: message.sender, content: message.text }));
       const result = await accountActivation.createChatCompletion({
         model: modelId, messages, temperature, maxTokens,
