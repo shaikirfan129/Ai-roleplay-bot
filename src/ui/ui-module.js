@@ -159,11 +159,11 @@ export function createUiModule() {
       const input = root.querySelector("#openrouter-key");
       if (!input || !accountActivation) return;
       const key = input.value;
-      accountMessage = "Validating with OpenRouter…";
+      accountMessage = "Saving key on this device…";
       render();
       try {
         await accountActivation.activate(key);
-        accountMessage = "API key validated and saved securely on this device.";
+        accountMessage = "API key saved and verified on this device.";
       } catch (error) {
         accountMessage = error?.message || "Could not activate this API key.";
       }
