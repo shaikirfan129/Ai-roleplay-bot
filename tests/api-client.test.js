@@ -236,3 +236,32 @@ test("SSE streaming emits incremental tokens and returns the assembled completio
   assert.equal(result.content, "Hello world.");
   assert.equal(result.id, "stream-1");
 });
+
+
+test("OpenRouter 401, 402 and 404 errors explain the actual failure and redact credentials", async () => {
+  const base = { apiKey: "sk-or-v1-" + "a".repeat(64), model: "test/free", messages: [{ role: "user", content: "Hi" }] };
+  for (const [status, code, expected] of [
+    [401, "API_AUTHENTICATION_FAILED", "authentication or access"],
+    [402, "API_INSUFFICIENT_CREDITS", "insufficient credits"],
+    [404, "API_MODEL_UNAVAILABLE", "could not find the selected model"]
+  ]) {
+    const client = createProviderClient({
+      fetchImpl: async () => response({ error: { message: "Request rejected for sk-or-v1-" + "a".repeat(64) } }, { status, ok: false })
+    });
+    await assert.rejects(client.createChatCompletion(base), error =>
+      error.code === code && error.status === status &&
+      error.message.toLowerCase().includes(expected) &&
+      !error.message.includes("sk-or-v1-")
+    );
+  }
+});
+
+test("streaming HTTP errors use the same actionable OpenRouter diagnostics", async () => {
+  const client = createProviderClient({
+    fetchImpl: async () => response({ error: { message: "No credits remaining" } }, { status: 402, ok: false })
+  });
+  await assert.rejects(
+    client.createChatCompletion({ apiKey: "k", model: "test/free", messages: [{ role: "user", content: "Hi" }], stream: true }),
+    error => error.code === "API_INSUFFICIENT_CREDITS" && error.message.includes("No credits remaining")
+  );
+});
