@@ -132,7 +132,7 @@ test("real Chromium: IndexedDB CRUD, Blob round-trip, and persistence after relo
 
 test("real Chromium: Account settings activates, masks, deactivates and persists dummy key across reload and deactivates it", async () => {
   const page = await browser.newPage();
-  const apiKey = `sk-or-v1-${"a".repeat(64)}`;
+  const apiKey = "roleforge-dummy-test-key";
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin, { waitUntil: "networkidle" });
@@ -157,7 +157,7 @@ test("real Chromium: Account settings activates, masks, deactivates and persists
     const { createLocalStorage } = await import("/src/storage/indexed-db.js");
     const storage = createLocalStorage(); await storage.initialize();
     const record = await storage.getCredential("openrouter-api-key");
-    return { saved: record === "sk-or-v1-${"a".repeat(64)}" };
+    return { saved: record === "roleforge-dummy-test-key" };
   });
   assert.deepEqual(credentialCheck, { saved: true });
   await page.locator("[data-action='deactivate-key']").click();
