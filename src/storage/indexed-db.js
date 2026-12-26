@@ -13,7 +13,8 @@ const STORES = Object.freeze({
   conversations: "conversations",
   assets: "assets",
   settings: "settings",
-  meta: "meta",\n  credentials: "credentials"
+  meta: "meta",
+  credentials: "credentials"
 });
 
 function requestValue(request) {
