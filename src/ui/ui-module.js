@@ -29,6 +29,9 @@ export function createUiModule() {
   let accountMessage = "";
   let modelManager = null;
   let providerManager = null;
+  let conversationService = null;
+  let conversationBusy = false;
+  let conversationError = "";
   let providerMessage = "";
   let modelLoading = false;
   let modelError = "";
@@ -44,7 +47,7 @@ export function createUiModule() {
     router.navigate(ROUTES[screenName] || ROUTES.home);
   }
 
-  function openChat() {
+  async function openChat() {
     if (screen !== "chat") {
       messages = [];
       roleplayStep = "";
@@ -56,16 +59,36 @@ export function createUiModule() {
     }
 
     screen = "chat";
+    if (conversationService && roleplayStep === "") {
+      try {
+        let record = await conversationService.getActive();
+        if (!record) record = await conversationService.createConversation();
+        messages = record.messages.map(message => ({ sender: message.sender, text: message.text }));
+      } catch (error) { conversationError = error.message || "Could not open conversation."; }
+    }
     if (messages.length === 0) {
       addMessage("assistant", "Hi. I'm RoleForge. What would you like to talk about?");
     }
     router.navigate(ROUTES.chat);
   }
 
-  function sendMessage(text) {
+  async function sendMessage(text) {
     const message = text.trim();
     if (!message) return;
 
+    if (conversationService && roleplayStep === "") {
+      conversationBusy = true;
+      conversationError = "";
+      try {
+        const result = await conversationService.send(message);
+        messages = result.conversation.messages.map(item => ({ sender: item.sender, text: item.text }));
+      } catch (error) {
+        const record = await conversationService.getActive();
+        messages = (record?.messages || []).map(item => ({ sender: item.sender, text: item.text }));
+        conversationError = error.message || "Could not generate a response.";
+      } finally { conversationBusy = false; render(); }
+      return;
+    }
     addMessage("user", message);
 
     if (roleplayStep === "character") {
@@ -203,6 +226,13 @@ export function createUiModule() {
     renderModelPanel();
   }
 
+  async function refreshConversationList() {
+    if (!conversationService || screen !== "currentChats") return;
+    const list = await conversationService.listConversations();
+    const container = root?.querySelector("[data-conversation-list]");
+    if (container) container.innerHTML = list.length ? list.map(item => `<button class="conversation-list-item" data-conversation-id="${String(item.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" type="button"><strong>${String(item.title || "Conversation").replace(/&/g,"&amp;").replace(/</g,"&lt;")}</strong><small>${item.messages.length} messages · ${new Date(item.updatedAt).toLocaleString()}</small></button>`).join("") : "<p>No saved conversations yet.</p>";
+  }
+
   function render() {
     if (!root) return;
 
@@ -217,7 +247,8 @@ export function createUiModule() {
         characterName,
         profileImage,
         roleplayStep,
-        active: roleplayStep === "active"
+        active: roleplayStep === "active",
+        busy: conversationBusy, error: conversationError
       });
     } else if (screen === "settings") {
       page = renderSettingsPage();
@@ -232,6 +263,8 @@ export function createUiModule() {
     }
 
     root.innerHTML = page + renderNavigation(screen);
+
+    if (screen === "currentChats") void refreshConversationList();
 
     if (profileOpen && roleplayStep === "active") {
       root.insertAdjacentHTML("beforeend", renderCharacterPanel({
@@ -264,7 +297,7 @@ export function createUiModule() {
     if (action) {
       switch (action.dataset.action) {
         case "open-chat":
-          openChat();
+          void openChat();
           return;
         case "open-profile":
           profileOpen = true;
@@ -299,6 +332,9 @@ export function createUiModule() {
         case "refresh-models":
           refreshModels();
           return;
+        case "stop-generation":
+          conversationService?.stop();
+          return;
         case "deactivate-key":
           accountActivation?.deactivate();
           accountMessage = "API key deactivated and cleared from this session.";
@@ -309,6 +345,14 @@ export function createUiModule() {
       }
     }
 
+    const conversation = target.closest("[data-conversation-id]");
+    if (conversation && conversationService) {
+      conversationService.openConversation(conversation.dataset.conversationId).then(record => {
+        messages = record.messages.map(item => ({ sender: item.sender, text: item.text }));
+        roleplayStep = ""; screen = "chat"; router.navigate(ROUTES.chat); render();
+      }).catch(error => { conversationError = error.message; render(); });
+      return;
+    }
     const tab = target.closest("[data-screen]");
     if (tab) navigate(tab.dataset.screen);
   }
@@ -334,6 +378,7 @@ export function createUiModule() {
       accountActivation = app?.accountActivation || null;
       modelManager = app?.modelManager || null;
       providerManager = app?.providerManager || null;
+      conversationService = app?.conversationService || null;
       root = document.querySelector("#app-root");
       if (!root) throw new Error("RoleForge app root was not found.");
 
@@ -341,6 +386,7 @@ export function createUiModule() {
         router.register(path, () => {
           screen = screenName;
           render();
+          if (screenName === "currentChats") void refreshConversationList();
           if (screenName === "modelManager" && !modelManager?.loaded) refreshModels();
         });
       }
