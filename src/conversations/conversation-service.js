@@ -1,0 +1,156 @@
+const now = () => new Date().toISOString();
+const makeId = () => globalThis.crypto?.randomUUID?.() || `conversation-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+function cleanText(value) {
+  if (typeof value !== "string") throw new TypeError("Message text must be a string.");
+  return value.trim();
+}
+
+export function createConversationService({ storage, accountActivation, modelManager, providerManager } = {}) {
+  for (const method of ["saveConversation", "getConversation", "listConversations", "deleteConversation"]) {
+    if (typeof storage?.[method] !== "function") throw new TypeError("Conversation service requires the storage repository.");
+  }
+  if (typeof accountActivation?.createChatCompletion !== "function") throw new TypeError("Conversation service requires the existing account activation service.");
+
+  let activeId = null;
+  let pending = false;
+  let controller = null;
+
+  async function persist(conversation) {
+    const saved = await storage.saveConversation(conversation);
+    return saved;
+  }
+
+  async function createConversation(title = "New conversation") {
+    const timestamp = now();
+    const record = await persist({
+      id: makeId(), title: cleanText(title) || "New conversation",
+      messages: [], createdAt: timestamp, updatedAt: timestamp,
+      kind: "normal", status: "idle"
+    });
+    activeId = record.id;
+    return record;
+  }
+
+  async function getActive() {
+    if (!activeId) return null;
+    return storage.getConversation(activeId);
+  }
+
+  async function openConversation(id) {
+    const record = await storage.getConversation(id);
+    if (!record) throw new Error("Conversation not found.");
+    activeId = id;
+    return record;
+  }
+
+  async function listConversations() {
+    return (await storage.listConversations()).filter(item => item.kind !== "roleplay")
+      .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  }
+
+  async function deleteConversation(id) {
+    if (activeId === id) {
+      stop();
+      activeId = null;
+    }
+    await storage.deleteConversation(id);
+  }
+
+  async function appendMessage(sender, text, metadata = {}) {
+    const content = cleanText(text);
+    if (!content) throw new TypeError("Message cannot be empty.");
+    let record = await getActive();
+    if (!record) record = await createConversation(content.slice(0, 48));
+    const message = {
+      id: makeId(), sender, text: content, createdAt: now(),
+      ...(metadata.modelId ? { modelId: metadata.modelId } : {})
+    };
+    record = await persist({ ...record, messages: [...record.messages, message] });
+    return { record, message };
+  }
+
+  async function send(text, { temperature = 0.7, maxTokens } = {}) {
+    if (pending) throw new Error("A response is already being generated.");
+    const userText = cleanText(text);
+    if (!userText) return null;
+    const selectedModel = modelManager?.selectedModelId;
+    if (!selectedModel) throw new Error("Choose a model in Model Manager before sending a message.");
+    if (providerManager && !providerManager.isGenerationReady) {
+      throw new Error("OpenRouter is the only provider currently connected for generation.");
+    }
+
+    await appendMessage("user", userText);
+    const record = await getActive();
+    pending = true;
+    controller = new AbortController();
+    const modelId = selectedModel;
+    await persist({ ...record, status: "generating", activeModelId: modelId });
+    try {
+      const messages = record.messages.map(message => ({
+        role: message.sender, content: message.text
+      }));
+      const result = await accountActivation.createChatCompletion({
+        model: modelId, messages, temperature, maxTokens,
+        signal: controller.signal,
+        ...(providerManager?.getRequestOptions?.() || {})
+      });
+      const latest = await getActive();
+      const assistantMessage = {
+        id: makeId(), sender: "assistant", text: result.content,
+        createdAt: now(), modelId: result.model || modelId,
+        usage: result.usage || null
+      };
+      const saved = await persist({
+        ...latest, messages: [...latest.messages, assistantMessage],
+        status: "idle", activeModelId: null, lastError: null
+      });
+      return { conversation: saved, message: assistantMessage };
+    } catch (error) {
+      const latest = await getActive();
+      if (latest) await persist({
+        ...latest, status: "error",
+        lastError: error?.code === "API_REQUEST_CANCELLED" ? null : (error?.message || "Generation failed.")
+      });
+      throw error;
+    } finally {
+      pending = false;
+      controller = null;
+    }
+  }
+
+  function stop() {
+    if (!controller) return false;
+    controller.abort();
+    return true;
+  }
+
+  async function retryLast() {
+    const record = await getActive();
+    if (!record) return null;
+    const lastUser = [...record.messages].reverse().find(message => message.sender === "user");
+    if (!lastUser) return null;
+    const messages = record.messages.slice(0, record.messages.findIndex(message => message.id === lastUser.id) + 1);
+    await persist({ ...record, messages, status: "idle", lastError: null });
+    return send(lastUser.text);
+  }
+
+  async function regenerateLast() {
+    const record = await getActive();
+    if (!record) return null;
+    const lastAssistantIndex = record.messages.map(message => message.sender).lastIndexOf("assistant");
+    if (lastAssistantIndex < 0) return retryLast();
+    const preceding = record.messages.slice(0, lastAssistantIndex);
+    const lastUser = [...preceding].reverse().find(message => message.sender === "user");
+    if (!lastUser) return null;
+    await persist({ ...record, messages: preceding, status: "idle", lastError: null });
+    return send(lastUser.text);
+  }
+
+  return Object.freeze({
+    createConversation, openConversation, getActive, listConversations,
+    deleteConversation, appendMessage, send, stop, retryLast, regenerateLast,
+    get isGenerating() { return pending; },
+    get activeConversationId() { return activeId; }
+  });
+}
