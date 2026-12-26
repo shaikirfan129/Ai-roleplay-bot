@@ -5,7 +5,7 @@ import { createModelManager, SELECTED_MODEL_SETTING } from "../src/models/model-
 import { createModelModule } from "../src/models/model-module.js";
 
 const sample = {
-  id: "openai/gpt-test",
+  id: "openai/gpt-test:free",
   name: "GPT Test",
   description: "A test chat model",
   context_length: 128000,
@@ -68,23 +68,23 @@ test("model manager excludes paid models, auto-selects a free model and persists
     async setSetting(key, value) { settings.set(key, value); },
     async deleteSetting(key) { settings.delete(key); }
   };
-  const manager = createModelManager({ storage, catalogClient: { async list() { return [normalizeModel({ ...sample, id: "paid/model", pricing: { prompt: "0.00001", completion: "0.00002" } }), normalizeModel(sample), normalizeModel({ ...sample, id: "google/gemini-test", name: "Gemini Test" })]; } } });
+  const manager = createModelManager({ storage, catalogClient: { async list() { return [normalizeModel({ ...sample, id: "paid/model", pricing: { prompt: "0.00001", completion: "0.00002" } }), normalizeModel(sample), normalizeModel({ ...sample, id: "google/gemini-test:free", name: "Gemini Test" })]; } } });
   await manager.initialize();
   await manager.refresh();
   assert.equal(manager.search("paid/model").length, 0);
-  assert.equal(manager.search("GEMINI")[0].id, "google/gemini-test");
-  assert.equal(manager.selectedModelId, "openai/gpt-test");
+  assert.equal(manager.search("GEMINI")[0].id, "google/gemini-test:free");
+  assert.equal(manager.selectedModelId, "openai/gpt-test:free");
   assert.equal(manager.search("openai/gpt").length, 1);
-  await manager.select("openai/gpt-test");
+  await manager.select("openai/gpt-test:free");
   assert.equal(manager.selectedModel.name, "GPT Test");
-  assert.equal(settings.get(SELECTED_MODEL_SETTING), "openai/gpt-test");
+  assert.equal(settings.get(SELECTED_MODEL_SETTING), "openai/gpt-test:free");
   assert.equal([...settings.values()].includes("sk-or-v1-secret"), false);
   await assert.rejects(manager.select("not-in-catalog"), (error) => error.code === "MODEL_SELECTION_INVALID");
   const nextSession = createModelManager({ storage, catalogClient: { async list() { return [normalizeModel(sample)]; } } });
   await nextSession.initialize();
-  assert.equal(nextSession.selectedModelId, "openai/gpt-test");
+  assert.equal(nextSession.selectedModelId, "openai/gpt-test:free");
   await nextSession.refresh();
-  assert.equal(nextSession.selectedModel.id, "openai/gpt-test");
+  assert.equal(nextSession.selectedModel.id, "openai/gpt-test:free");
   await nextSession.clearSelection();
   assert.equal(settings.has(SELECTED_MODEL_SETTING), false);
 });
