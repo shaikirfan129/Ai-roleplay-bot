@@ -81,7 +81,12 @@ export function createUiModule() {
       conversationBusy = true;
       conversationError = "";
       try {
-        const result = await conversationService.send(message, { onToken: (token) => {\n          const last = messages[messages.length - 1];\n          if (!last || last.sender !== "assistant" || !last.streaming) messages.push({ sender: "assistant", text: "", streaming: true });\n          messages[messages.length - 1].text += token;\n          render();\n        } });
+        const result = await conversationService.send(message, { onToken: (token) => {
+          const last = messages[messages.length - 1];
+          if (!last || last.sender !== "assistant" || !last.streaming) messages.push({ sender: "assistant", text: "", streaming: true });
+          messages[messages.length - 1].text += token;
+          render();
+        } });
         messages = result.conversation.messages.map(item => ({ sender: item.sender, text: item.text }));
       } catch (error) {
         const record = await conversationService.getActive();
