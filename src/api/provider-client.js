@@ -46,7 +46,9 @@ export function createProviderClient({
     temperature,
     maxTokens,
     signal,
-    headers = {}
+    headers = {},
+    stream = false,
+    onToken
   } = {}) {
     const key = requireText(apiKey, "API key");
     const selectedModel = requireText(model, "Model");
@@ -65,6 +67,8 @@ export function createProviderClient({
     const conversation = validateMessages(messages);
 
     const body = { model: selectedModel, messages: conversation };
+    if (stream) body.stream = true;
+    if (onToken !== undefined && typeof onToken !== "function") throw new TypeError("onToken must be a function.");
     if (temperature !== undefined) {
       if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
         throw new TypeError("Temperature must be a finite number between 0 and 2.");
@@ -95,6 +99,51 @@ export function createProviderClient({
         body: JSON.stringify(body),
         signal: controller.signal
       });
+
+      if (stream && response.ok) {
+        if (!response.body?.getReader) throw new ApiRequestError("The provider does not support streaming responses.", { code: "API_STREAM_UNAVAILABLE", retryable: true });
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "", content = "", responseId = "", responseModel = selectedModel, usage = null;
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\\r?\\n/);
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              if (!line.startsWith("data:")) continue;
+              const data = line.slice(5).trim();
+              if (!data || data === "[DONE]") continue;
+              let chunk;
+              try { chunk = JSON.parse(data); } catch { continue; }
+              if (typeof chunk.id === "string") responseId = chunk.id;
+              if (typeof chunk.model === "string") responseModel = chunk.model;
+              if (chunk.usage) usage = chunk.usage;
+              const token = chunk.choices?.[0]?.delta?.content;
+              if (typeof token === "string" && token) { content += token; onToken?.(token); }
+              const providerError = chunk.error?.message;
+              if (providerError) throw new ApiRequestError(providerError, { code: "API_PROVIDER_ERROR", retryable: true });
+            }
+          }
+        } finally { reader.releaseLock?.(); }
+        if (buffer.startsWith("data:")) {
+          const data = buffer.slice(5).trim();
+          if (data && data !== "[DONE]") {
+            try {
+              const chunk = JSON.parse(data);
+              const token = chunk.choices?.[0]?.delta?.content;
+              if (typeof token === "string" && token) { content += token; onToken?.(token); }
+              if (chunk.usage) usage = chunk.usage;
+              if (typeof chunk.id === "string") responseId = chunk.id;
+              if (typeof chunk.model === "string") responseModel = chunk.model;
+            } catch { /* Ignore an incomplete trailing SSE frame. */ }
+          }
+        }
+        if (!content) throw new ApiRequestError("The AI provider returned an empty streamed completion.", { code: "API_INVALID_RESPONSE", status: response.status });
+        return Object.freeze({ id: responseId, model: responseModel, content, usage });
+      }
 
       let payload;
       try {
