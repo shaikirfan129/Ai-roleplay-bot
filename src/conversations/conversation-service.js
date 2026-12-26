@@ -80,22 +80,31 @@ export function createConversationService({ storage, accountActivation, modelMan
       throw new Error("OpenRouter is the only provider currently connected for generation.");
     }
 
-    await appendMessage("user", userText);
-    const record = await getActive();
+    let active = await getActive();
+    if (!active) active = await createConversation(userText.slice(0, 48));
+    const conversationId = active.id;
+    const userMessage = { id: makeId(), sender: "user", text: userText, createdAt: now() };
+    active = await persist({ ...active, title: active.messages.length ? active.title : userText.slice(0, 48), messages: [...active.messages, userMessage] });
     pending = true;
     controller = new AbortController();
+    const requestController = controller;
     const modelId = selectedModel;
-    await persist({ ...record, status: "generating", activeModelId: modelId });
+    let streamedText = "";
+    let persistChain = Promise.resolve();
+    const receiveToken = (token) => {
+      streamedText += token;
+      onToken?.(token);
+    };
+
     try {
-      const messages = record.messages.map(message => ({
-        role: message.sender, content: message.text
-      }));
+      const messages = active.messages.map(message => ({ role: message.sender, content: message.text }));
       const result = await accountActivation.createChatCompletion({
         model: modelId, messages, temperature, maxTokens,
-        signal: controller.signal, stream: true, onToken,
+        signal: requestController.signal, stream: true, onToken: receiveToken,
         ...(providerManager?.getRequestOptions?.() || {})
       });
-      const latest = await getActive();
+      const latest = await storage.getConversation(conversationId);
+      if (!latest) throw new Error("The conversation was deleted while generating.");
       const assistantMessage = {
         id: makeId(), sender: "assistant", text: result.content,
         createdAt: now(), modelId: result.model || modelId,
@@ -107,15 +116,23 @@ export function createConversationService({ storage, accountActivation, modelMan
       });
       return { conversation: saved, message: assistantMessage };
     } catch (error) {
-      const latest = await getActive();
-      if (latest) await persist({
-        ...latest, status: "error",
-        lastError: error?.code === "API_REQUEST_CANCELLED" ? null : (error?.message || "Generation failed.")
-      });
+      const latest = await storage.getConversation(conversationId);
+      if (latest) {
+        const partial = streamedText ? [{
+          id: makeId(), sender: "assistant", text: streamedText,
+          createdAt: now(), modelId, interrupted: true
+        }] : [];
+        await persist({
+          ...latest, messages: [...latest.messages, ...partial],
+          status: error?.code === "API_REQUEST_CANCELLED" ? "idle" : "error",
+          activeModelId: null,
+          lastError: error?.code === "API_REQUEST_CANCELLED" ? null : (error?.message || "Generation failed.")
+        });
+      }
       throw error;
     } finally {
       pending = false;
-      controller = null;
+      if (controller === requestController) controller = null;
     }
   }
 
