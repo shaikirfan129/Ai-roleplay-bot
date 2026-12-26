@@ -198,7 +198,7 @@ test("real Chromium: model catalogue search, selection and preference survive re
       supported_parameters: ["tools"]
     },
     {
-      id: "google/gemini-test", name: "Gemini Test", description: "Second browser test model",
+      id: "google/gemini-test:free", name: "Gemini Test", description: "Second browser test model",
       context_length: 64000,
       architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
       pricing: { prompt: "0", completion: "0" },
@@ -219,10 +219,10 @@ test("real Chromium: model catalogue search, selection and preference survive re
   await page.getByRole("heading", { name: "Model Manager" }).first().waitFor();
   assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
   await page.locator("#model-search").fill("gemini");
-  await page.locator('[data-model-id="google/gemini-test"]').waitFor();
+  await page.locator('[data-model-id="google/gemini-test:free"]').waitFor();
   assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
-  await page.locator('[data-model-id="google/gemini-test"]').click();
-  await page.getByText("google/gemini-test", { exact: true }).first().waitFor();
+  await page.locator('[data-model-id="google/gemini-test:free"]').click();
+  await page.getByText("google/gemini-test:free", { exact: true }).first().waitFor();
   assert.ok(requests.length >= 1);
   assert.ok(requests.every((request) => request.method === "GET"));
   assert.ok(requests.every((request) => !request.headers.authorization));
@@ -230,7 +230,7 @@ test("real Chromium: model catalogue search, selection and preference survive re
   await page.reload({ waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /Model Manager/ }).click();
-  await page.getByText("google/gemini-test", { exact: true }).first().waitFor();
+  await page.getByText("google/gemini-test:free", { exact: true }).first().waitFor();
   const persisted = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
   assert.equal(persisted.includes("sk-or-v1-"), false);
   assert.deepEqual(errors, []);
@@ -303,7 +303,7 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
     status: 200,
     contentType: "application/json",
     body: JSON.stringify({ data: [{
-      id: "test/chat-model", name: "RoleForge Browser Test",
+      id: "test/chat-model:free", name: "RoleForge Browser Test",
       context_length: 32000,
       architecture: { input_modalities: ["text"], output_modalities: ["text"] },
       pricing: { prompt: "0", completion: "0" },
@@ -320,7 +320,7 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
       body: JSON.parse(route.request().postData())
     });
     const body = [
-      'data: {"id":"browser-stream","model":"test/chat-model","choices":[{"delta":{"content":"Hello "}}]}\n\n',
+      'data: {"id":"browser-stream","model":"test/chat-model:free","choices":[{"delta":{"content":"Hello "}}]}\n\n',
       'data: {"choices":[{"delta":{"content":"from RoleForge."}}]}\n\n',
       'data: [DONE]\n\n'
     ].join("");
@@ -337,8 +337,8 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
   await page.locator('[data-action="settings"]').click().catch(() => {});
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /Model Manager/ }).click();
-  await page.locator('[data-model-id="test/chat-model"]').waitFor();
-  await page.locator('[data-model-id="test/chat-model"]').click();
+  await page.locator('[data-model-id="test/chat-model:free"]').waitFor();
+  await page.locator('[data-model-id="test/chat-model:free"]').click();
 
   await page.locator('[data-screen="home"]').click();
   await page.locator('[data-action="open-chat"]').first().click();
@@ -349,7 +349,7 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
   assert.equal(generationRequests.length, 1);
   assert.equal(generationRequests[0].authorization, `Bearer ${apiKey}`);
   assert.equal(generationRequests[0].body.stream, true);
-  assert.equal(generationRequests[0].body.model, "test/chat-model");
+  assert.equal(generationRequests[0].body.model, "test/chat-model:free");
 
   await page.locator('[data-screen="currentChats"]').click();
   await page.locator("[data-conversation-id]").waitFor();
