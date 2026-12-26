@@ -68,10 +68,11 @@ test("model manager excludes paid models, auto-selects a free model and persists
     async setSetting(key, value) { settings.set(key, value); },
     async deleteSetting(key) { settings.delete(key); }
   };
-  const manager = createModelManager({ storage, catalogClient: { async list() { return [normalizeModel({ ...sample, id: "paid/model", pricing: { prompt: "0.00001", completion: "0.00002" } }), normalizeModel(sample), normalizeModel({ ...sample, id: "google/gemini-test:free", name: "Gemini Test" })]; } } });
+  const manager = createModelManager({ storage, catalogClient: { async list() { return [normalizeModel({ ...sample, id: "paid/model", pricing: { prompt: "0.00001", completion: "0.00002" } }), normalizeModel(sample), normalizeModel({ ...sample, id: "google/gemini-test:free", name: "Gemini Test" }), normalizeModel({ ...sample, id: "google/zero-price-unmarked", name: "Zero Price but Not Free" })]; } } });
   await manager.initialize();
   await manager.refresh();
   assert.equal(manager.search("paid/model").length, 0);
+  assert.equal(manager.search("zero-price-unmarked").length, 0);
   assert.equal(manager.search("GEMINI")[0].id, "google/gemini-test:free");
   assert.equal(manager.selectedModelId, "openai/gpt-test:free");
   assert.equal(manager.search("openai/gpt").length, 1);
