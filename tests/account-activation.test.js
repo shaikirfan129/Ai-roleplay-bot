@@ -81,3 +81,37 @@ test("account module restores credentials before registering activation service"
   await module.init({ app });
   assert.equal(typeof app.accountActivation.activate, "function");
 });
+
+
+test("activation trims pasted whitespace before validation and persistence", async () => {
+  let validated = "";
+  const records = new Map();
+  const storage = {
+    async saveCredential(id, value) { records.set(id, value); },
+    async getCredential(id) { return records.get(id); },
+    async deleteCredential(id) { records.delete(id); }
+  };
+  const session = createCredentialSession({
+    validator: async value => { validated = value; return { valid: true }; },
+    storage,
+    cryptoRef: webcrypto
+  });
+  await session.activate("  " + key + "  ");
+  assert.equal(validated, key);
+  assert.equal(session.status.active, true);
+});
+
+test("missing Web Crypto never deletes a previously saved encrypted credential", async () => {
+  const records = new Map();
+  const storage = {
+    async saveCredential(id, value) { records.set(id, value); },
+    async getCredential(id) { return records.get(id); },
+    async deleteCredential(id) { records.delete(id); }
+  };
+  const original = createCredentialSession({ validator: async () => ({ valid: true }), storage, cryptoRef: webcrypto });
+  await original.activate(key);
+  const saved = records.get("openrouter-api-key");
+  const restored = createCredentialSession({ validator: async () => ({ valid: true }), storage, cryptoRef: {} });
+  await assert.rejects(restored.initialize(), error => error.code === "ACCOUNT_SECURE_STORAGE_UNAVAILABLE");
+  assert.deepEqual(records.get("openrouter-api-key"), saved);
+});
