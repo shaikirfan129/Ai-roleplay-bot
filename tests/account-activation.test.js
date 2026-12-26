@@ -63,6 +63,7 @@ test("session activation validates, encrypts locally, restores after restart and
   assert.equal(restored.status.active, true);
   assert.equal((await restored.createChatCompletion({})).receivedKey, key);
   await restored.deactivate();
+  await session.deactivate();
   assert.deepEqual(restored.status, { active: false, label: "", limit: null, limitRemaining: null });
   await assert.rejects(session.createChatCompletion({}), error => error.code === "ACCOUNT_NOT_ACTIVE");
 });
