@@ -2,7 +2,7 @@ name: RoleForge CI
 
 on:
   push:
-    branches: [main, test]
+    branches: [main, test, module-07-normal-chat]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
