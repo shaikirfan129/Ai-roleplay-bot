@@ -165,7 +165,20 @@ export function createLocalStorage({ indexedDBRef, databaseName = DATABASE_NAME 
     listAssets: () => list(STORES.assets),
     deleteAsset: (id) => remove(STORES.assets, id),
 
-    async saveCredential(key, value) {\n      if (typeof key !== "string" || !key.trim()) throw new TypeError("Credential key is required.");\n      await put(STORES.credentials, { key, value });\n      return true;\n    },\n    async getCredential(key) {\n      const record = await get(STORES.credentials, key);\n      return record ? record.value : undefined;\n    },\n    async deleteCredential(key) {\n      await remove(STORES.credentials, key);\n    },\n\n    async setSetting(key, value) {
+    async saveCredential(key, value) {
+      if (typeof key !== "string" || !key.trim()) throw new TypeError("Credential key is required.");
+      await put(STORES.credentials, { key, value });
+      return true;
+    },
+    async getCredential(key) {
+      const record = await get(STORES.credentials, key);
+      return record ? record.value : undefined;
+    },
+    async deleteCredential(key) {
+      await remove(STORES.credentials, key);
+    },
+
+    async setSetting(key, value) {
       const record = {
         key: validateSettingKey(key),
         value,
