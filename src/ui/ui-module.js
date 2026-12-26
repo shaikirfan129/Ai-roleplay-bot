@@ -80,6 +80,14 @@ export function createUiModule() {
     const message = text.trim();
     if (!message) return;
 
+    if (/^roleplay$/i.test(message) && roleplayStep !== "active") {
+      addMessage("user", message);
+      roleplayStep = "character";
+      addMessage("assistant", "Which character should I become?");
+      render();
+      return;
+    }
+
     if (conversationService && roleplayStep === "") {
       conversationBusy = true;
       conversationError = "";
@@ -127,13 +135,6 @@ export function createUiModule() {
       activeTheme = characterName.toLowerCase().includes("catwoman") ? "catwoman" : "character";
       addMessage("assistant", `${characterName} is ready. The roleplay profile preview is active for your scenario: ${scenario}`);
       addMessage("system", "Visual, Behaviour and Lore CRF sections are placeholders until the Character Research and CRF modules are connected.");
-      render();
-      return;
-    }
-
-    if (/^roleplay$/i.test(message) && roleplayStep !== "active") {
-      roleplayStep = "character";
-      addMessage("assistant", "Which character should I become?");
       render();
       return;
     }
