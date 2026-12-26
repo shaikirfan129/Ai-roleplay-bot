@@ -130,7 +130,7 @@ test("real Chromium: IndexedDB CRUD, Blob round-trip, and persistence after relo
 });
 
 
-test("real Chromium: Account settings activates, masks, deactivates and forgets the key on reload", async () => {
+test("real Chromium: Account settings activates, masks, deactivates and persists encrypted key across reload and deactivates it", async () => {
   const page = await browser.newPage();
   const apiKey = `sk-or-v1-${"a".repeat(64)}`;
   await page.route("https://openrouter.ai/api/v1/key", async (route) => {
@@ -163,13 +163,18 @@ test("real Chromium: Account settings activates, masks, deactivates and forgets 
   await page.reload({ waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
-  await page.getByText("Not connected").waitFor();
-  assert.equal(await page.locator("#openrouter-key").count(), 1);
-  await page.locator("#openrouter-key").fill(apiKey);
-  await page.getByRole("button", { name: "Validate & activate" }).click();
   await page.getByText("Active · Browser acceptance key").waitFor();
+  assert.equal(await page.locator("#openrouter-key").count(), 0);
+  const credentialCheck = await page.evaluate(async () => {
+    const { createLocalStorage } = await import("/src/storage/indexed-db.js");
+    const storage = createLocalStorage(); await storage.initialize();
+    const record = await storage.getCredential("openrouter-api-key");
+    const wrappingKey = await storage.getCredential("roleforge-credential-wrapping-key");
+    return { encrypted: Array.isArray(record?.encrypted?.ciphertext), hasWrappingKey: !!wrappingKey, leaked: JSON.stringify(record).includes("sk-or-v1-") };
+  });
+  assert.deepEqual(credentialCheck, { encrypted: true, hasWrappingKey: true, leaked: false });
   await page.locator("[data-action='deactivate-key']").click();
-  await page.getByText("API key deactivated and cleared from this session.").waitFor();
+  await page.getByText("API key deactivated and removed from this device.").waitFor();
   await page.locator('[data-screen="home"]').click();
   await page.reload({ waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
@@ -212,7 +217,7 @@ test("real Chromium: model catalogue search, selection and preference survive re
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /Model Manager/ }).click();
   await page.getByRole("heading", { name: "Model Manager" }).first().waitFor();
-  await page.getByText("openai/gpt-test", { exact: true }).waitFor();
+  assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
   await page.locator("#model-search").fill("gemini");
   await page.locator('[data-model-id="google/gemini-test"]').waitFor();
   assert.equal(await page.locator('[data-model-id="openai/gpt-test"]').count(), 0);
