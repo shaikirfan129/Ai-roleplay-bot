@@ -15,7 +15,7 @@ Status: implementation in progress; acceptance not yet claimed.
 - Conversation records retain legacy `sender` and `text` fields and add optional message IDs, timestamps and model attribution.
 
 ## Current implementation notes
-The first service increment supports persistence, model-aware non-streaming completion, retry/regenerate primitives, cancellation signal plumbing, and error state. Streaming token rendering, full conversation-list UI, stop/retry controls, browser acceptance and deployment checks remain pending. Do not mark the module complete until those checks pass.
+The current increment supports persistence, model-aware SSE streaming, token rendering, retry/regenerate service primitives, cancellation signal plumbing, error state, and a basic saved-conversation list. Partial streamed text is not yet checkpointed to IndexedDB before the provider finishes; stop/retry controls and complete browser acceptance remain pending. Do not mark the module complete until those checks pass.
 
 ## Security
 The credential is supplied only by `accountActivation.createChatCompletion`. Tests use mock account services. No credential fixtures are stored in this module.
