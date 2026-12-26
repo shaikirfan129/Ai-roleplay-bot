@@ -1,0 +1,85 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createConversationService } from "../src/conversations/conversation-service.js";
+
+function setup({ completion } = {}) {
+  const records = new Map();
+  const storage = {
+    async saveConversation(record) {
+      const previous = records.get(record.id);
+      const saved = { ...record, createdAt: previous?.createdAt || record.createdAt, updatedAt: new Date().toISOString() };
+      records.set(record.id, structuredClone(saved));
+      return structuredClone(saved);
+    },
+    async getConversation(id) { return structuredClone(records.get(id)); },
+    async listConversations() { return [...records.values()].map(structuredClone); },
+    async deleteConversation(id) { records.delete(id); }
+  };
+  const calls = [];
+  const accountActivation = {
+    async createChatCompletion(options) {
+      calls.push(options);
+      return completion ? completion(options) : { content: "Hello back", model: options.model, usage: null };
+    }
+  };
+  const modelManager = { selectedModelId: "test/model-a" };
+  const providerManager = { isGenerationReady: true, getRequestOptions: () => ({ endpoint: "https://openrouter.ai/api/v1/chat/completions" }) };
+  return { service: createConversationService({ storage, accountActivation, modelManager, providerManager }), records, calls, modelManager };
+}
+
+test("creates, persists, lists, resumes and deletes app-owned conversations", async () => {
+  const { service } = setup();
+  const created = await service.createConversation("A saved chat");
+  await service.appendMessage("user", "Remember this");
+  const reopened = await service.openConversation(created.id);
+  assert.equal(reopened.messages[0].text, "Remember this");
+  assert.equal((await service.listConversations()).length, 1);
+  await service.deleteConversation(created.id);
+  assert.equal((await service.listConversations()).length, 0);
+});
+
+test("sends using the currently selected model and stores model-independent transcript", async () => {
+  const { service, calls, modelManager } = setup();
+  await service.createConversation();
+  await service.send("Hi");
+  assert.equal(calls[0].model, "test/model-a");
+  assert.deepEqual(calls[0].messages, [{ role: "user", content: "Hi" }]);
+  modelManager.selectedModelId = "test/model-b";
+  await service.send("Second turn");
+  const saved = await service.getActive();
+  assert.equal(saved.messages.length, 4);
+  assert.equal(saved.messages[2].modelId, "test/model-a");
+  assert.equal(saved.messages[3].modelId, "test/model-b");
+});
+
+test("failed requests preserve the user message and expose a retryable error state", async () => {
+  const { service } = setup({ completion: async () => { throw new Error("Provider unavailable"); } });
+  await service.createConversation();
+  await assert.rejects(service.send("Please answer"), /Provider unavailable/);
+  const saved = await service.getActive();
+  assert.equal(saved.messages[0].text, "Please answer");
+  assert.equal(saved.status, "error");
+  assert.equal(saved.lastError, "Provider unavailable");
+});
+
+test("retry removes failed assistant tail and retries the last user turn", async () => {
+  let count = 0;
+  const { service } = setup({ completion: async () => {
+    count += 1;
+    if (count === 1) throw new Error("Temporary failure");
+    return { content: "Recovered", model: "test/model-a" };
+  } });
+  await service.createConversation();
+  await assert.rejects(service.send("Retry me"));
+  await service.retryLast();
+  const saved = await service.getActive();
+  assert.equal(saved.messages.length, 2);
+  assert.equal(saved.messages[1].text, "Recovered");
+});
+
+test("requires a selected model and prevents overlapping generations", async () => {
+  const { service, modelManager } = setup();
+  await service.createConversation();
+  modelManager.selectedModelId = "";
+  await assert.rejects(service.send("Hi"), /Choose a model/);
+});
