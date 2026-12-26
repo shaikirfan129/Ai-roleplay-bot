@@ -54,7 +54,7 @@ function renderMessage(message) {
   return `
     <div class="message-row ${message.sender === "user" ? "user-message" : "assistant-message"}">
       ${message.sender === "assistant" ? '<div class="chat-avatar">R</div>' : ""}
-      <div class="message-bubble">${escapeHtml(message.text)}</div>
+      <div class="message-content"><div class="message-bubble">${escapeHtml(message.text)}</div>${message.createdAt ? `<time class="message-time" datetime="${escapeHtml(message.createdAt)}">${escapeHtml(new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time>` : ""}${message.interrupted ? '<small class="message-interrupted">Response stopped before completion</small>' : ""}</div>
     </div>
   `;
 }
@@ -75,7 +75,7 @@ export function renderChat({ messages, characterName, profileImage, roleplayStep
       </header>
       <section class="chat-messages" aria-live="polite">
         ${messages.map(renderMessage).join("")}
-        ${!busy && (messages.some(message => message.sender === "assistant") || (error && messages.some(message => message.sender === "user")) ) ? "<div class=\\"chat-message-actions\\"><button type=\\"button\\" data-action=\\"retry-last\\">Retry last response</button><button type=\\"button\\" data-action=\\"regenerate-last\\">Regenerate</button></div>" : ""}
+        ${roleplayStep === "" && !busy && (messages.some(message => message.sender === "assistant") || (error && messages.some(message => message.sender === "user")) ) ? "<div class=\\"chat-message-actions\\"><button type=\\"button\\" data-action=\\"retry-last\\">Retry last response</button><button type=\\"button\\" data-action=\\"regenerate-last\\">Regenerate</button></div>" : ""}
         ${roleplayStep === "image" ? `
           <label class="image-upload">
             <span>＋</span><strong>Upload character picture</strong>
