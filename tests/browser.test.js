@@ -130,7 +130,7 @@ test("real Chromium: IndexedDB CRUD, Blob round-trip, and persistence after relo
 });
 
 
-test("real Chromium: Account settings activates, masks, deactivates and persists dummy key across reload and deactivates it", async () => {
+test("real Chromium: Account settings saves dummy key, survives repeated reloads, and deactivates", async () => {
   const page = await browser.newPage();
   const apiKey = "roleforge-dummy-test-key";
   const errors = [];
@@ -153,6 +153,12 @@ test("real Chromium: Account settings activates, masks, deactivates and persists
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.getByText("Active · Saved on this device").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
+  for (let cycle = 0; cycle < 4; cycle += 1) {
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator('[data-screen="settings"]').click();
+    await page.getByRole("button", { name: /OpenRouter API/ }).click();
+    await page.getByText("Active · Saved on this device").waitFor();
+  }
   const credentialCheck = await page.evaluate(async () => {
     const { createLocalStorage } = await import("/src/storage/indexed-db.js");
     const storage = createLocalStorage(); await storage.initialize();
@@ -304,10 +310,6 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
       pricing: { prompt: "0", completion: "0" },
       supported_parameters: []
     }] })
-  }));
-  await page.route("https://openrouter.ai/api/v1/key", route => route.fulfill({
-    status: 200, contentType: "application/json",
-    body: JSON.stringify({ data: { label: "Module 07 test", limit: 1, limit_remaining: 1 } })
   }));
   await page.route("https://openrouter.ai/api/v1/chat/completions", async route => {
     generationRequests.push({
