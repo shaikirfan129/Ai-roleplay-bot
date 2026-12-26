@@ -115,7 +115,7 @@ export function renderModelManager(modelState = {}) {
   else if (!modelState.filteredCount) results = '<p class="model-feedback" role="status">No free models match your search.</p>';
   else results = (modelState.filteredModels || []).map((model) => {
     const active = model.id === modelState.selectedId;
-    const context = model.contextLength === null ? "Context not listed" : model.contextLength.toLocaleString("en-US") + " token context";
+    const context = model.contextLength === null ? "Context not listed" : "Context capacity: " + model.contextLength.toLocaleString("en-US") + " tokens";
     const inputs = model.inputModalities.length ? model.inputModalities.join(", ") : "Not listed";
     const outputs = model.outputModalities.length ? model.outputModalities.join(", ") : "Not listed";
     return '<button type="button" class="model-option ' + (active ? 'is-selected' : '') + '" data-model-id="' + escapeHtml(model.id) + '" aria-pressed="' + active + '">' +
@@ -134,7 +134,7 @@ export function renderModelManager(modelState = {}) {
     '<label class="model-search-label" for="model-search">Search models</label><input id="model-search" class="model-search" type="search" autocomplete="off" placeholder="Search by model name or ID" value="' + escapeHtml(modelState.query || '') + '">' +
     '<p class="model-count">' + (modelState.loading ? 'Refreshing catalogue…' : (modelState.filteredCount ?? 0) + ' matching chat models') + '</p>' +
     '<div class="model-results" id="model-results" aria-live="polite">' + results + '</div>' +
-    '<p class="model-disclaimer">Pricing is shown in USD per 1 million tokens when supplied by OpenRouter. Actual provider availability and final costs can vary. Only models whose IDs end in :free are selectable. A $0 catalogue price alone does not qualify a model as free. Availability and free-tier limits are controlled by OpenRouter.</p>' +
+    '<p class="model-disclaimer">Context capacity is the model's maximum context window, not your account's remaining tokens. Listed input/output prices are catalogue metadata, not account balance. Actual provider availability and final costs can vary. Only models whose IDs end in :free are selectable. A $0 catalogue price alone does not qualify a model as free. Availability and free-tier limits are controlled by OpenRouter.</p>' +
     (modelState.error && models.length ? '<p class="model-feedback" role="alert">' + escapeHtml(modelState.error) + '</p>' : '') + '</section>';
 }
 export function renderAccountPage(accountStatus = { active: false, label: "" }, accountMessage = "") {
