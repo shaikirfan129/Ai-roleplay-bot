@@ -42,7 +42,7 @@ export function openRoleForgeDatabase(indexedDBRef = globalThis.indexedDB) {
       const db = request.result;
       for (const storeName of Object.values(STORES)) {
         if (!db.objectStoreNames.contains(storeName)) {
-          const options = storeName === "settings" || storeName === "meta" || storeName === "credentials" || storeName === "credentials"
+          const options = storeName === "settings" || storeName === "meta" || storeName === "credentials"
             ? { keyPath: "key" }
             : { keyPath: "id" };
           const store = db.createObjectStore(storeName, options);
