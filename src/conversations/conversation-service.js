@@ -70,7 +70,7 @@ export function createConversationService({ storage, accountActivation, modelMan
     return { record, message };
   }
 
-  async function send(text, { temperature = 0.7, maxTokens } = {}) {
+  async function send(text, { temperature = 0.7, maxTokens, onToken } = {}) {
     if (pending) throw new Error("A response is already being generated.");
     const userText = cleanText(text);
     if (!userText) return null;
@@ -92,7 +92,7 @@ export function createConversationService({ storage, accountActivation, modelMan
       }));
       const result = await accountActivation.createChatCompletion({
         model: modelId, messages, temperature, maxTokens,
-        signal: controller.signal,
+        signal: controller.signal, stream: true, onToken,
         ...(providerManager?.getRequestOptions?.() || {})
       });
       const latest = await getActive();
