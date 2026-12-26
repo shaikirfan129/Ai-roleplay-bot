@@ -238,7 +238,8 @@ export function createUiModule() {
     if (!conversationService || screen !== "currentChats") return;
     const list = await conversationService.listConversations();
     const container = root?.querySelector("[data-conversation-list]");
-    if (container) container.innerHTML = list.length ? list.map(item => `<button class="conversation-list-item" data-conversation-id="${String(item.id).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" type="button"><strong>${String(item.title || "Conversation").replace(/&/g,"&amp;").replace(/</g,"&lt;")}</strong><small>${item.messages.length} messages · ${new Date(item.updatedAt).toLocaleString()}</small></button>`).join("") : "<p>No saved conversations yet.</p>";
+    const escape = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    if (container) container.innerHTML = list.length ? `<div class="conversation-list">${list.map(item => `<div class="conversation-list-item"><button type="button" data-conversation-id="${escape(item.id)}"><span><strong>${escape(item.title || "Conversation")}</strong><small>${item.messages.length} messages · ${new Date(item.updatedAt).toLocaleString()}</small></span></button><button class="conversation-delete" type="button" data-delete-conversation="${escape(item.id)}" aria-label="Delete conversation">Delete</button></div>`).join("")}</div>` : "<p>No saved conversations yet.</p>";
   }
 
   function render() {
