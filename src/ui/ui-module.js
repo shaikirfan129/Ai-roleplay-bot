@@ -280,6 +280,8 @@ export function createUiModule() {
     }
 
     root.innerHTML = page + renderNavigation(screen);
+    const messageList = root.querySelector(".chat-messages");
+    if (messageList) messageList.scrollTop = messageList.scrollHeight;
 
     if (screen === "currentChats") void refreshConversationList();
 
