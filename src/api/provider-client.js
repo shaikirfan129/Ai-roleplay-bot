@@ -128,6 +128,7 @@ export function createProviderClient({
             }
           }
         } finally { reader.releaseLock?.(); }
+        buffer += decoder.decode();
         if (buffer.startsWith("data:")) {
           const data = buffer.slice(5).trim();
           if (data && data !== "[DONE]") {
