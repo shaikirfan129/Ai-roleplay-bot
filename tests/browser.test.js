@@ -141,7 +141,7 @@ test("real Chromium: Account settings activates, masks, deactivates and persists
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.getByRole("heading", { name: "OpenRouter API" }).first().waitFor();
   await page.locator("#openrouter-key").fill(apiKey);
-  await page.getByRole("button", { name: "Validate & activate" }).click();
+  await page.getByRole("button", { name: "Save key" }).click();
   await page.getByText("Active · Saved on this device").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
   assert.equal(await page.locator("[data-action='deactivate-key']").count(), 1);
@@ -290,7 +290,7 @@ test("real Chromium: Provider Manager page selects providers and saves a safe en
 
 test("real Chromium: Module 07 streams a normal chat, persists it, resumes and deletes it", async () => {
   const page = await browser.newPage();
-  const apiKey = `sk-or-v1-${"b".repeat(64)}`;
+  const apiKey = "roleforge-chat-dummy-key";
   const generationRequests = [];
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -326,8 +326,8 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.locator("#openrouter-key").fill(apiKey);
-  await page.getByRole("button", { name: "Validate & activate" }).click();
-  await page.getByText("Active · Module 07 test").waitFor();
+  await page.getByRole("button", { name: "Save key" }).click();
+  await page.getByText("Active · Saved on this device").waitFor();
 
   await page.locator('[data-action="settings"]').click().catch(() => {});
   await page.locator('[data-screen="settings"]').click();
