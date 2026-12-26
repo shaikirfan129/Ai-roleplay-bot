@@ -33,7 +33,8 @@ export function createCredentialSession({ validator, apiClient, storage, cryptoR
   async function decrypt(record) {
     if (!record || record.version !== 1 || !Array.isArray(record.iv) || !Array.isArray(record.ciphertext)) return null;
     const key = await storage.getCredential(WRAPPING_KEY_ID);
-    if (!key || !cryptoRef?.subtle) return null;
+    if (!cryptoRef?.subtle) throw new ApiRequestError('Secure storage unavailable; saved key preserved.', { code: 'ACCOUNT_SECURE_STORAGE_UNAVAILABLE' });
+    if (!key) throw new ApiRequestError('Local wrapping key unavailable; saved credential preserved.', { code: 'ACCOUNT_WRAPPING_KEY_UNAVAILABLE' });
     try {
       const plain = await cryptoRef.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(record.iv) }, key, new Uint8Array(record.ciphertext));
       return new TextDecoder().decode(plain);
