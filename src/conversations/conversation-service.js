@@ -143,6 +143,7 @@ export function createConversationService({ storage, accountActivation, modelMan
   }
 
   async function retryLast() {
+    if (pending) throw new Error("A response is already being generated.");
     const record = await getActive();
     if (!record) return null;
     const lastUser = [...record.messages].reverse().find(message => message.sender === "user");
@@ -153,6 +154,7 @@ export function createConversationService({ storage, accountActivation, modelMan
   }
 
   async function regenerateLast() {
+    if (pending) throw new Error("A response is already being generated.");
     const record = await getActive();
     if (!record) return null;
     const lastAssistantIndex = record.messages.map(message => message.sender).lastIndexOf("assistant");
