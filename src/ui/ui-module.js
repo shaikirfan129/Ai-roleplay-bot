@@ -80,6 +80,8 @@ export function createUiModule() {
     if (conversationService && roleplayStep === "") {
       conversationBusy = true;
       conversationError = "";
+      messages.push({ sender: "user", text: message });
+      render();
       try {
         const result = await conversationService.send(message, { onToken: (token) => {
           const last = messages[messages.length - 1];
@@ -341,6 +343,22 @@ export function createUiModule() {
         case "stop-generation":
           conversationService?.stop();
           return;
+        case "retry-last":
+        case "regenerate-last":
+          if (conversationService && !conversationBusy) {
+            conversationBusy = true;
+            conversationError = "";
+            render();
+            const operation = action.dataset.action === "retry-last" ? conversationService.retryLast() : conversationService.regenerateLast();
+            operation.catch(error => { conversationError = error.message || "Could not regenerate the response."; })
+              .finally(async () => {
+                const record = await conversationService.getActive();
+                if (record) messages = record.messages.map(item => ({ sender: item.sender, text: item.text }));
+                conversationBusy = false;
+                render();
+              });
+          }
+          return;
         case "deactivate-key":
           accountActivation?.deactivate();
           accountMessage = "API key deactivated and cleared from this session.";
@@ -353,6 +371,7 @@ export function createUiModule() {
 
     const conversation = target.closest("[data-conversation-id]");
     if (conversation && conversationService) {
+      conversationService.stop();
       conversationService.openConversation(conversation.dataset.conversationId).then(record => {
         messages = record.messages.map(item => ({ sender: item.sender, text: item.text }));
         roleplayStep = ""; screen = "chat"; router.navigate(ROUTES.chat); render();
