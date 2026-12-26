@@ -56,7 +56,10 @@ export function createUiModule() {
       profileImage = "";
       gallery = [];
       activeTheme = "default";
-      if (conversationService && roleplayStep === "") await conversationService.createConversation();
+      if (conversationService && roleplayStep === "") {
+        conversationService.stop();
+        await conversationService.createConversation();
+      }
     }
 
     screen = "chat";
@@ -80,21 +83,25 @@ export function createUiModule() {
     if (conversationService && roleplayStep === "") {
       conversationBusy = true;
       conversationError = "";
+      const sendingConversationId = conversationService.activeConversationId;
       messages.push({ sender: "user", text: message });
       render();
       try {
         const result = await conversationService.send(message, { onToken: (token) => {
+          if (conversationService.activeConversationId !== sendingConversationId || screen !== "chat") return;
           const last = messages[messages.length - 1];
           if (!last || last.sender !== "assistant" || !last.streaming) messages.push({ sender: "assistant", text: "", streaming: true });
           messages[messages.length - 1].text += token;
           render();
         } });
-        messages = result.conversation.messages.map(item => ({ sender: item.sender, text: item.text }));
+        if (conversationService.activeConversationId === sendingConversationId && screen === "chat") messages = result.conversation.messages.map(item => ({ sender: item.sender, text: item.text }));
       } catch (error) {
         const record = await conversationService.getActive();
-        messages = (record?.messages || []).map(item => ({ sender: item.sender, text: item.text }));
-        conversationError = error.message || "Could not generate a response.";
-      } finally { conversationBusy = false; render(); }
+        if (conversationService.activeConversationId === sendingConversationId && screen === "chat") {
+          messages = (record?.messages || []).map(item => ({ sender: item.sender, text: item.text }));
+          conversationError = error.message || "Could not generate a response.";
+        }
+      } finally { conversationBusy = conversationService.isGenerating; if (screen === "chat") render(); }
       return;
     }
     addMessage("user", message);
@@ -377,6 +384,11 @@ export function createUiModule() {
         messages = record.messages.map(item => ({ sender: item.sender, text: item.text }));
         roleplayStep = ""; screen = "chat"; router.navigate(ROUTES.chat); render();
       }).catch(error => { conversationError = error.message; render(); });
+      return;
+    }
+    const deleteConversation = target.closest("[data-delete-conversation]");
+    if (deleteConversation && conversationService) {
+      conversationService.deleteConversation(deleteConversation.dataset.deleteConversation).then(() => refreshConversationList());
       return;
     }
     const tab = target.closest("[data-screen]");
