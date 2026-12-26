@@ -1,4 +1,4 @@
-const CACHE_NAME = "roleforge-shell-v13";
+const CACHE_NAME = "roleforge-shell-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
