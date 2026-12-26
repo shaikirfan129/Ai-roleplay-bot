@@ -1,6 +1,6 @@
 # Module 07 — Normal Chat
 
-Status: implementation complete pending automated and user acceptance. Do not merge until all acceptance checks pass.
+Status: COMPLETE — automated acceptance passed and PR #16 merged. Physical Android Chrome smoke test remains pending user confirmation.
 
 ## Scope delivered
 - App-owned normal conversation lifecycle: create, list, open/resume, append, and delete.
@@ -35,8 +35,9 @@ Status: implementation complete pending automated and user acceptance. Do not me
 - Real Chromium end-to-end path: activate a mocked OpenRouter key, select a mocked model, stream a normal chat, verify the authenticated request shape, reopen the persisted conversation, and delete it.
 - Existing regression suite remains required: `npm run check` and `npm test`.
 
-## Remaining verification gates
-- GitHub Actions on the PR head must pass syntax checks, all Node tests, and the real Chromium suite.
-- Inspect the exact CI run and jobs; do not infer success from a successful earlier module or a different commit.
-- The user should confirm the deployed/local PWA works with the already-activated OpenRouter key. CI cannot access the user's local runtime key.
-- Only after all required checks pass should PR #16 be merged. Then update `DEVELOPMENT_HANDOFF.md` with the merge SHA and exact CI evidence.
+## Verified acceptance
+- PR #16 merged by squash as `899ae534afbd0cc667acdebbf1256025894e8281`.
+- Tested head: `1a36a246d56beb61cde92011227c50714ffbd852`.
+- GitHub Actions PR run #145 passed: syntax checks and all 78 tests (0 failures), including real Chromium end-to-end coverage.
+- CI used mocked credentials and responses. No real key or live/paid model request was used.
+- Physical Android Chrome smoke test using the user's already-activated key remains pending user confirmation.
