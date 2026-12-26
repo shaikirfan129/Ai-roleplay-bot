@@ -75,6 +75,9 @@ export function createCredentialSession({ validator, apiClient, storage, cryptoR
       };
       const encrypted = await encrypt(key);
       await storage.saveCredential(CREDENTIAL_ID, { encrypted, ...nextMetadata });
+      const saved = await storage.getCredential(CREDENTIAL_ID);
+      const verified = await decrypt(saved?.encrypted);
+      if (verified !== key) throw new ApiRequestError('The key was validated, but encrypted local save verification failed. Check browser storage permissions and available device space.', { code: 'ACCOUNT_PERSISTENCE_VERIFICATION_FAILED' });
       activeKey = key;
       metadata = Object.freeze(nextMetadata);
       return this.status;
