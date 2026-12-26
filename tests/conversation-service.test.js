@@ -12,7 +12,7 @@ function setup({ completion } = {}) {
       return structuredClone(saved);
     },
     async getConversation(id) { return structuredClone(records.get(id)); },
-    async listConversations() { return [...records.values()].map(structuredClone); },
+    async listConversations() { return [...records.values()].map(record => structuredClone(record)); },
     async deleteConversation(id) { records.delete(id); }
   };
   const calls = [];
