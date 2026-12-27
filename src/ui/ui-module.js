@@ -113,7 +113,7 @@ export function createUiModule() {
       } catch (error) {
         const record = await conversationService.getActive();
         if (conversationService.activeConversationId === sendingConversationId && screen === "chat") {
-          messages = (record?.messages || []).map(item => ({ sender: item.sender, text: item.text }));
+          messages = (record?.messages || []).filter(item => !(item.sender === "system" && item.internal)).map(item => ({ sender: item.sender, text: item.text }));
           conversationError = error?.code === "API_REQUEST_CANCELLED" ? "" : (error.message || "Could not generate a response.");
         }
       } finally { conversationBusy = conversationService.isGenerating; if (screen === "chat") render(); }
