@@ -387,8 +387,8 @@ test("real Chromium: roleplay sends character and scenario context using the sav
   await page.route("https://openrouter.ai/api/v1/chat/completions", async route => {
     requests.push({ authorization: route.request().headers().authorization, body: JSON.parse(route.request().postData()) });
     await route.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: [
-      'data: {"choices":[{"delta":{"content":"Mira smiles and welcomes you."}}]}\\n\\n',
-      'data: [DONE]\\n\\n'
+      'data: {"choices":[{"delta":{"content":"Mira smiles and welcomes you."}}]}\n\n',
+      'data: [DONE]\n\n'
     ].join("") });
   });
 
