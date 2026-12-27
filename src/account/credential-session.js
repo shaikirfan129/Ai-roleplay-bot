@@ -1,95 +1,135 @@
 import { ApiRequestError } from "../api/api-errors.js";
 
 const CREDENTIAL_ID = "openrouter-api-key";
-const WRAPPING_KEY_ID = "roleforge-credential-wrapping-key";
+const NATIVE_BRIDGE = "RoleForgeSecureStorage";
 
-export function createCredentialSession({ validator, apiClient, storage, cryptoRef = globalThis.crypto } = {}) {
-  if (typeof validator !== "function") throw new TypeError("A credential validator is required.");
-  if (!storage || typeof storage.getCredential !== "function" || typeof storage.saveCredential !== "function" || typeof storage.deleteCredential !== "function") {
+/**
+ * StoryForge-compatible local key adapter.
+ * Browser PWA: dedicated IndexedDB credential record.
+ * Capacitor APK: requires a native Keystore-backed bridge; never silently
+ * falls back to browser storage in a native runtime.
+ */
+export function createCredentialSession({ validator, apiClient, storage, cryptoRef, platformRef = globalThis } = {}) {
+  if (!storage || typeof storage.getCredential !== "function" ||
+      typeof storage.saveCredential !== "function" || typeof storage.deleteCredential !== "function") {
     throw new TypeError("Credential session requires persistent local credential storage.");
   }
+
   let activeKey = null;
   let metadata = null;
 
-  async function getWrappingKey() {
-    let key = await storage.getCredential(WRAPPING_KEY_ID);
-    if (key) return key;
-    if (!cryptoRef?.subtle || typeof cryptoRef.getRandomValues !== "function") {
-      throw new ApiRequestError("This browser does not support encrypted local credential storage. Open RoleForge in a supported browser.", { code: "ACCOUNT_SECURE_STORAGE_UNAVAILABLE" });
+  function nativeBridge() {
+    const bridge = platformRef?.[NATIVE_BRIDGE];
+    if (!bridge || typeof bridge.get !== "function" ||
+        typeof bridge.set !== "function" || typeof bridge.remove !== "function") return null;
+    return bridge;
+  }
+
+  function isNative() {
+    return !!(platformRef?.Capacitor &&
+      typeof platformRef.Capacitor.isNativePlatform === "function" &&
+      platformRef.Capacitor.isNativePlatform());
+  }
+
+  async function getSavedKey() {
+    if (isNative()) {
+      const bridge = nativeBridge();
+      if (!bridge) throw new ApiRequestError(
+        "Secure Android storage is not installed in this APK build yet.",
+        { code: "ACCOUNT_NATIVE_STORAGE_UNAVAILABLE" }
+      );
+      return (await bridge.get(CREDENTIAL_ID)) || "";
     }
-    key = await cryptoRef.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-    await storage.saveCredential(WRAPPING_KEY_ID, key);
-    return key;
+    return (await storage.getCredential(CREDENTIAL_ID)) || "";
   }
 
-  async function encrypt(value) {
-    if (!cryptoRef?.subtle) throw new ApiRequestError("Encrypted local credential storage is unavailable.", { code: "ACCOUNT_SECURE_STORAGE_UNAVAILABLE" });
-    const key = await getWrappingKey();
-    const iv = cryptoRef.getRandomValues(new Uint8Array(12));
-    const encrypted = await cryptoRef.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(value));
-    return { version: 1, iv: Array.from(iv), ciphertext: Array.from(new Uint8Array(encrypted)) };
+  async function saveKey(value) {
+    if (isNative()) {
+      const bridge = nativeBridge();
+      if (!bridge) throw new ApiRequestError(
+        "Secure Android storage is not installed in this APK build yet.",
+        { code: "ACCOUNT_NATIVE_STORAGE_UNAVAILABLE" }
+      );
+      await bridge.set(CREDENTIAL_ID, value);
+      return;
+    }
+    await storage.saveCredential(CREDENTIAL_ID, value);
   }
 
-  async function decrypt(record) {
-    if (!record || record.version !== 1 || !Array.isArray(record.iv) || !Array.isArray(record.ciphertext)) return null;
-    const key = await storage.getCredential(WRAPPING_KEY_ID);
-    if (!key || !cryptoRef?.subtle) return null;
-    try {
-      const plain = await cryptoRef.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(record.iv) }, key, new Uint8Array(record.ciphertext));
-      return new TextDecoder().decode(plain);
-    } catch { return null; }
+  async function removeKey() {
+    if (isNative()) {
+      const bridge = nativeBridge();
+      if (!bridge) throw new ApiRequestError(
+        "Secure Android storage is not installed in this APK build yet.",
+        { code: "ACCOUNT_NATIVE_STORAGE_UNAVAILABLE" }
+      );
+      await bridge.remove(CREDENTIAL_ID);
+      return;
+    }
+    await storage.deleteCredential(CREDENTIAL_ID);
   }
 
   return Object.freeze({
     get status() {
-      return Object.freeze({ active: activeKey !== null, label: metadata?.label || "", limit: metadata?.limit ?? null, limitRemaining: metadata?.limitRemaining ?? null });
+      return Object.freeze({
+        active: activeKey !== null,
+        label: metadata?.label || "",
+        limit: metadata?.limit ?? null,
+        limitRemaining: metadata?.limitRemaining ?? null
+      });
     },
+
     async initialize() {
-      const record = await storage.getCredential(CREDENTIAL_ID);
-      if (!record) return this.status;
-      const restored = await decrypt(record.encrypted);
-      if (!restored || !/^sk-or-v1-[a-f0-9]{64}$/.test(restored)) {
-        await storage.deleteCredential(CREDENTIAL_ID);
-        activeKey = null; metadata = null;
+      const saved = await getSavedKey();
+      if (!saved) {
+        activeKey = null;
+        metadata = null;
         return this.status;
       }
-      activeKey = restored;
-      metadata = Object.freeze({
-        label: typeof record.label === "string" ? record.label : "OpenRouter key",
-        limit: Number.isFinite(record.limit) ? record.limit : null,
-        limitRemaining: Number.isFinite(record.limitRemaining) ? record.limitRemaining : null
-      });
+      activeKey = saved;
+      metadata = Object.freeze({ label: "Saved on this device", limit: null, limitRemaining: null });
       return this.status;
     },
-    async activate(key) {
-      if (typeof key !== "string" || !/^sk-or-v1-[a-f0-9]{64}$/.test(key)) {
-        throw new ApiRequestError("Enter a valid OpenRouter API key.", { code: "ACCOUNT_INVALID_KEY_FORMAT" });
+
+    async activate(input) {
+      const key = typeof input === "string" ? input.trim() : "";
+      if (!key) throw new ApiRequestError("Paste your OpenRouter API key first.", { code: "ACCOUNT_INVALID_KEY_FORMAT" });
+
+      // Match StoryForge: persistence is independent from provider validation.
+      // A dummy/test key can be stored and exercised against a mocked API.
+      await saveKey(key);
+      const saved = await getSavedKey();
+      if (saved !== key) {
+        throw new ApiRequestError("The browser did not confirm the saved API key. Check site storage permissions and available device space.", {
+          code: "ACCOUNT_PERSISTENCE_VERIFICATION_FAILED"
+        });
       }
-      const result = await validator(key);
-      if (!result || result.valid !== true) throw new ApiRequestError("OpenRouter did not confirm this API key.", { code: "ACCOUNT_KEY_REJECTED" });
-      const nextMetadata = {
-        label: typeof result.label === "string" ? result.label.slice(0, 80) : "OpenRouter key",
-        limit: Number.isFinite(result.limit) ? result.limit : null,
-        limitRemaining: Number.isFinite(result.limitRemaining) ? result.limitRemaining : null
-      };
-      const encrypted = await encrypt(key);
-      await storage.saveCredential(CREDENTIAL_ID, { encrypted, ...nextMetadata });
-      activeKey = key;
-      metadata = Object.freeze(nextMetadata);
+
+      activeKey = saved;
+      metadata = Object.freeze({ label: "Saved on this device", limit: null, limitRemaining: null });
       return this.status;
     },
+
     async deactivate() {
-      await storage.deleteCredential(CREDENTIAL_ID);
+      await removeKey();
       activeKey = null;
       metadata = null;
       return this.status;
     },
+
     async createChatCompletion(options = {}) {
-      if (!activeKey) throw new ApiRequestError("Activate an OpenRouter API key in Settings first.", { code: "ACCOUNT_NOT_ACTIVE" });
+      // Re-read storage for each request, matching StoryForge's request flow.
+      const key = await getSavedKey();
+      if (!key) {
+        activeKey = null;
+        metadata = null;
+        throw new ApiRequestError("No OpenRouter API key is saved on this device. Add it in Settings.", { code: "ACCOUNT_NOT_ACTIVE" });
+      }
+      activeKey = key;
       if (!apiClient || typeof apiClient.createChatCompletion !== "function") {
         throw new ApiRequestError("The API service is unavailable.", { code: "ACCOUNT_API_UNAVAILABLE" });
       }
-      return apiClient.createChatCompletion({ ...options, apiKey: activeKey });
+      return apiClient.createChatCompletion({ ...options, apiKey: key });
     }
   });
 }

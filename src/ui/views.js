@@ -141,13 +141,13 @@ export function renderAccountPage(accountStatus = { active: false, label: "" }, 
   const status = accountStatus.active ? "Active · " + escapeHtml(accountStatus.label || "OpenRouter key") : "Not connected";
   const controls = accountStatus.active
     ? '<button class="account-primary account-danger" type="button" data-action="deactivate-key">Deactivate key</button>'
-    : '<form class="account-key-form" data-account-form><label for="openrouter-key">OpenRouter API key</label><div class="account-key-field"><input id="openrouter-key" name="apiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-or-v1-…" required><button type="button" data-action="toggle-key-visibility" aria-label="Show API key">Show</button></div><button class="account-primary" type="submit">Validate &amp; activate</button></form>';
+    : '<form class="account-key-form" data-account-form><label for="openrouter-key">OpenRouter API key</label><div class="account-key-field"><input id="openrouter-key" name="apiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-or-v1-…" required><button type="button" data-action="toggle-key-visibility" aria-label="Show API key">Show</button></div><button class="account-primary" type="submit">Save key</button></form>';
   return [
     '<main class="simple-page"><header class="simple-page-header"><span class="brand-mark">R</span><strong>RoleForge</strong></header>',
-    '<section class="simple-page-content"><button class="page-back" type="button" data-action="settings">← Settings</button><h1>OpenRouter API</h1><p>Connect and manage your API key.</p>',
+    '<section class="simple-page-content"><button class="page-back" type="button" data-action="settings">← Settings</button><h1>OpenRouter API</h1><p>Save your OpenRouter key on this device. OpenRouter will check it when a chat request is sent.</p>',
     '<section class="account-card" aria-labelledby="account-title"><h2 id="account-title">OpenRouter API</h2>',
-    '<p>Connect your own OpenRouter key. It is saved locally in encrypted browser storage and reused for chat.</p>',
-    '<p class="account-security-note">Your key is encrypted locally in this browser and reused after reload. It is never sent to GitHub or included in conversation data. This browser storage is not equivalent to Android Keystore.</p>',
+    '<p>Connect your own OpenRouter key. It is saved in this browser's IndexedDB and reused for chat.</p>',
+    '<p class="account-security-note">Your key is stored locally in this browser's IndexedDB and reused after reload. It is not encrypted at rest and is not equivalent to Android Keystore. It is never sent to GitHub or included in conversation data.</p>',
     '<div class="account-status ' + (accountStatus.active ? 'is-active' : '') + '" role="status" aria-live="polite"><span class="account-status-dot"></span><span>' + status + '</span></div>',
     controls, '<p class="account-feedback" role="status" aria-live="polite">' + escapeHtml(accountMessage) + '</p>',
     '<a class="account-help-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Manage OpenRouter keys ↗</a></section></section></main>'

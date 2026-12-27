@@ -130,21 +130,9 @@ test("real Chromium: IndexedDB CRUD, Blob round-trip, and persistence after relo
 });
 
 
-test("real Chromium: Account settings activates, masks, deactivates and persists encrypted key across reload and deactivates it", async () => {
+test("real Chromium: Account settings saves dummy key, survives repeated reloads, and deactivates", async () => {
   const page = await browser.newPage();
-  const apiKey = `sk-or-v1-${"a".repeat(64)}`;
-  await page.route("https://openrouter.ai/api/v1/key", async (route) => {
-    const auth = route.request().headers()["authorization"];
-    if (auth !== `Bearer ${apiKey}`) {
-      await route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "unauthorized" }) });
-      return;
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ data: { label: "Browser acceptance key", limit: 2, limit_remaining: 2 } })
-    });
-  });
+  const apiKey = "roleforge-dummy-test-key";
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin, { waitUntil: "networkidle" });
@@ -153,30 +141,35 @@ test("real Chromium: Account settings activates, masks, deactivates and persists
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.getByRole("heading", { name: "OpenRouter API" }).first().waitFor();
   await page.locator("#openrouter-key").fill(apiKey);
-  await page.getByRole("button", { name: "Validate & activate" }).click();
-  await page.getByText("Active · Browser acceptance key").waitFor();
+  await page.getByRole("button", { name: "Save key" }).click();
+  await page.getByText("Active · Saved on this device").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
   assert.equal(await page.locator("[data-action='deactivate-key']").count(), 1);
   const persisted = await page.evaluate(() => JSON.stringify({ local: Object.fromEntries(Object.entries(localStorage)), session: Object.fromEntries(Object.entries(sessionStorage)) }));
   assert.equal(persisted.includes(apiKey), false);
   await page.locator('[data-screen="home"]').click();
-  await page.reload({ waitUntil: "networkidle" });
+  await page.goto(origin, { waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
-  await page.getByText("Active · Browser acceptance key").waitFor();
+  await page.getByText("Active · Saved on this device").waitFor();
   assert.equal(await page.locator("#openrouter-key").count(), 0);
+  for (let cycle = 0; cycle < 4; cycle += 1) {
+    await page.goto(origin, { waitUntil: "networkidle" });
+    await page.locator('[data-screen="settings"]').click();
+    await page.getByRole("button", { name: /OpenRouter API/ }).click();
+    await page.getByText("Active · Saved on this device").waitFor();
+  }
   const credentialCheck = await page.evaluate(async () => {
     const { createLocalStorage } = await import("/src/storage/indexed-db.js");
     const storage = createLocalStorage(); await storage.initialize();
     const record = await storage.getCredential("openrouter-api-key");
-    const wrappingKey = await storage.getCredential("roleforge-credential-wrapping-key");
-    return { encrypted: Array.isArray(record?.encrypted?.ciphertext), hasWrappingKey: !!wrappingKey, leaked: JSON.stringify(record).includes("sk-or-v1-") };
+    return { saved: record === "roleforge-dummy-test-key" };
   });
-  assert.deepEqual(credentialCheck, { encrypted: true, hasWrappingKey: true, leaked: false });
+  assert.deepEqual(credentialCheck, { saved: true });
   await page.locator("[data-action='deactivate-key']").click();
   await page.getByText("API key deactivated and removed from this device.").waitFor();
   await page.locator('[data-screen="home"]').click();
-  await page.reload({ waitUntil: "networkidle" });
+  await page.goto(origin, { waitUntil: "networkidle" });
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.getByText("Not connected").waitFor();
@@ -303,7 +296,7 @@ test("real Chromium: Provider Manager page selects providers and saves a safe en
 
 test("real Chromium: Module 07 streams a normal chat, persists it, resumes and deletes it", async () => {
   const page = await browser.newPage();
-  const apiKey = `sk-or-v1-${"b".repeat(64)}`;
+  const apiKey = "roleforge-chat-dummy-key";
   const generationRequests = [];
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -317,10 +310,6 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
       pricing: { prompt: "0", completion: "0" },
       supported_parameters: []
     }] })
-  }));
-  await page.route("https://openrouter.ai/api/v1/key", route => route.fulfill({
-    status: 200, contentType: "application/json",
-    body: JSON.stringify({ data: { label: "Module 07 test", limit: 1, limit_remaining: 1 } })
   }));
   await page.route("https://openrouter.ai/api/v1/chat/completions", async route => {
     generationRequests.push({
@@ -339,8 +328,8 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
   await page.locator('[data-screen="settings"]').click();
   await page.getByRole("button", { name: /OpenRouter API/ }).click();
   await page.locator("#openrouter-key").fill(apiKey);
-  await page.getByRole("button", { name: "Validate & activate" }).click();
-  await page.getByText("Active · Module 07 test").waitFor();
+  await page.getByRole("button", { name: "Save key" }).click();
+  await page.getByText("Active · Saved on this device").waitFor();
 
   await page.locator('[data-action="settings"]').click().catch(() => {});
   await page.locator('[data-screen="settings"]').click();
@@ -377,5 +366,71 @@ test("real Chromium: Module 07 streams a normal chat, persists it, resumes and d
   await page.locator('[data-screen="currentChats"]').click();
   await page.locator("[data-delete-conversation]").click();
   await page.getByText("No saved conversations yet.").waitFor();
+  await page.close();
+});
+
+
+test("real Chromium: roleplay sends character and scenario context using the saved dummy key", async () => {
+  const page = await browser.newPage();
+  const apiKey = "roleforge-roleplay-dummy-key";
+  const requests = [];
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("https://openrouter.ai/api/v1/models**", route => route.fulfill({
+    status: 200, contentType: "application/json", body: JSON.stringify({ data: [{
+      id: "test/roleplay-model:free", name: "Roleplay Browser Test",
+      context_length: 32000,
+      architecture: { input_modalities: ["text"], output_modalities: ["text"] },
+      pricing: { prompt: "0", completion: "0" }, supported_parameters: []
+    }] })
+  }));
+  await page.route("https://openrouter.ai/api/v1/chat/completions", async route => {
+    requests.push({ authorization: route.request().headers().authorization, body: JSON.parse(route.request().postData()) });
+    await route.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: [
+      'data: {"choices":[{"delta":{"content":"Mira smiles and welcomes you."}}]}\n\n',
+      'data: [DONE]\n\n'
+    ].join("") });
+  });
+
+  await page.goto(origin, { waitUntil: "networkidle" });
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("button", { name: /OpenRouter API/ }).click();
+  await page.locator("#openrouter-key").fill(apiKey);
+  await page.getByRole("button", { name: "Save key" }).click();
+  await page.getByText("Active · Saved on this device").waitFor();
+
+  await page.locator('[data-screen="settings"]').click();
+  await page.getByRole("button", { name: /Model Manager/ }).click();
+  await page.locator('[data-model-id="test/roleplay-model:free"]').waitFor();
+  await page.locator('[data-model-id="test/roleplay-model:free"]').click();
+
+  await page.locator('[data-screen="home"]').click();
+  await page.locator('[data-action="open-chat"]').first().click();
+  await page.locator("[data-message-input]").fill("roleplay");
+  await page.locator("[data-chat-form] button[type=submit]").click();
+  await page.getByText("Which character should I become?").waitFor();
+  await page.locator("[data-message-input]").fill("Mira");
+  await page.locator("[data-chat-form] button[type=submit]").click();
+  await page.locator("[data-message-input]").fill("A rainy evening in a quiet bookstore");
+  await page.locator("[data-chat-form] button[type=submit]").click();
+  await page.locator("[data-character-image]").setInputFiles({
+    name: "mira.png", mimeType: "image/png", buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+  });
+  await page.getByText("Profile picture added. Type OKAY below to continue.").waitFor();
+  await page.locator("[data-message-input]").fill("OKAY");
+  await page.locator("[data-chat-form] button[type=submit]").click();
+  await page.getByText("Mira is ready. Start the scene whenever you like.").waitFor();
+
+  await page.locator("[data-message-input]").fill("Hello, Mira.");
+  await page.locator("[data-chat-form] button[type=submit]").click();
+  await page.getByText("Mira smiles and welcomes you.", { exact: true }).waitFor();
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].authorization, `Bearer ${apiKey}`);
+  assert.equal(requests[0].body.model, "test/roleplay-model:free");
+  assert.equal(requests[0].body.stream, true);
+  assert.equal(requests[0].body.messages[0].role, "system");
+  assert.match(requests[0].body.messages[0].content, /roleplaying as Mira/);
+  assert.match(requests[0].body.messages[0].content, /rainy evening in a quiet bookstore/);
+  assert.deepEqual(errors, []);
   await page.close();
 });
