@@ -145,3 +145,30 @@ test("stop aborts the active request and releases the generation lock", async ()
   await assert.rejects(pending, error => error.code === "API_REQUEST_CANCELLED");
   assert.equal(service.isGenerating, false);
 });
+
+
+test("roleplay uses the shared credential and model request path with a private character prompt", async () => {
+  const { service, calls } = setup();
+  const roleplay = await service.createRoleplayConversation({
+    characterName: "Mira",
+    scenario: "A rainy evening in a quiet bookstore"
+  });
+  assert.equal(roleplay.kind, "roleplay");
+  assert.equal(roleplay.messages[0].sender, "system");
+  assert.match(roleplay.messages[0].text, /roleplaying as Mira/);
+  await service.sendRoleplay("Hello, Mira.");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].model, "test/model-a");
+  assert.equal(calls[0].messages[0].role, "system");
+  assert.match(calls[0].messages[0].content, /rainy evening in a quiet bookstore/);
+  assert.deepEqual(calls[0].messages[1], { role: "user", content: "Hello, Mira." });
+  const saved = await service.getActive();
+  assert.equal(saved.kind, "roleplay");
+  assert.equal(saved.messages.at(-1).text, "Hello back");
+  assert.equal((await service.listConversations()).length, 0);
+});
+
+test("roleplay conversation requires a character and scenario", async () => {
+  const { service } = setup();
+  assert.throws(() => service.createRoleplayConversation({ characterName: "", scenario: "A scene" }), /required/);
+});
