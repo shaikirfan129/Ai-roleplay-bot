@@ -21,12 +21,12 @@ export function createConversationService({ storage, accountActivation, modelMan
     return saved;
   }
 
-  async function createConversation(title = "New conversation") {
+  async function createConversation(title = "New conversation", kind = "normal", systemPrompt = "") {
     const timestamp = now();
     const record = await persist({
       id: makeId(), title: cleanText(title) || "New conversation",
-      messages: [], createdAt: timestamp, updatedAt: timestamp,
-      kind: "normal", status: "idle"
+      messages: systemPrompt ? [{ id: makeId(), sender: "system", text: cleanText(systemPrompt), createdAt: timestamp }] : [], createdAt: timestamp, updatedAt: timestamp,
+      kind, status: "idle"
     });
     activeId = record.id;
     return record;
@@ -70,7 +70,7 @@ export function createConversationService({ storage, accountActivation, modelMan
     return { record, message };
   }
 
-  async function send(text, { temperature = 0.7, maxTokens, onToken } = {}) {
+  async function send(text, { temperature = 0.7, maxTokens, onToken, kind = "normal", systemPrompt = "" } = {}) {
     if (pending) throw new Error("A response is already being generated.");
     const userText = cleanText(text);
     if (!userText) return null;
@@ -81,7 +81,7 @@ export function createConversationService({ storage, accountActivation, modelMan
     }
 
     let active = await getActive();
-    if (!active) active = await createConversation(userText.slice(0, 48));
+    if (!active || active.kind !== kind) active = await createConversation(userText.slice(0, 48), kind, systemPrompt);
     const conversationId = active.id;
     const userMessage = { id: makeId(), sender: "user", text: userText, createdAt: now() };
     active = await persist({ ...active, title: active.messages.length ? active.title : userText.slice(0, 48), messages: [...active.messages, userMessage] });
@@ -169,6 +169,14 @@ export function createConversationService({ storage, accountActivation, modelMan
 
   return Object.freeze({
     createConversation, openConversation, getActive, listConversations,
+    createRoleplayConversation: ({ characterName, scenario }) => {
+      const character = cleanText(characterName);
+      const setting = cleanText(scenario);
+      if (!character || !setting) throw new TypeError("Roleplay character and scenario are required.");
+      const systemPrompt = `You are roleplaying as ${character}. Stay in character and respond naturally within this scenario: ${setting}. Do not claim to be an AI or break character unless the user explicitly asks to end roleplay. Treat this as collaborative fiction; never control the user character actions, thoughts, or dialogue.`;
+      return createConversation(character, "roleplay", systemPrompt);
+    },
+    sendRoleplay: (text, options = {}) => send(text, { ...options, kind: "roleplay" }),
     deleteConversation, appendMessage, send, stop, retryLast, regenerateLast,
     get isGenerating() { return pending; },
     get activeConversationId() { return activeId; }
