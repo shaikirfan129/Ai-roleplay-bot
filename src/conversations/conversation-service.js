@@ -25,7 +25,7 @@ export function createConversationService({ storage, accountActivation, modelMan
     const timestamp = now();
     const record = await persist({
       id: makeId(), title: cleanText(title) || "New conversation",
-      messages: systemPrompt ? [{ id: makeId(), sender: "system", text: cleanText(systemPrompt), createdAt: timestamp }] : [], createdAt: timestamp, updatedAt: timestamp,
+      messages: systemPrompt ? [{ id: makeId(), sender: "system", text: cleanText(systemPrompt), internal: true, createdAt: timestamp }] : [], createdAt: timestamp, updatedAt: timestamp,
       kind, status: "idle"
     });
     activeId = record.id;
