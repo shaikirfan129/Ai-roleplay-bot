@@ -36,7 +36,16 @@ function setupUi() {
   globalThis.Element = FakeElement;
   globalThis.document = { querySelector: (selector) => selector === "#app-root" ? root : null };
   const router = createRouter();
-  createUiModule().init({ router });
+  const conversationService = {
+    activeConversationId: "test-chat", isGenerating: false,
+    async createConversation() { return { id: "test-chat", messages: [] }; },
+    async getActive() { return { id: "test-chat", messages: [] }; },
+    async createRoleplayConversation({ characterName, scenario }) { return { id: "roleplay-chat", kind: "roleplay", messages: [{ sender: "system", internal: true, text: `${characterName}: ${scenario}` }] }; },
+    async send() { return { conversation: { messages: [] } }; },
+    async sendRoleplay() { return { conversation: { messages: [] } }; },
+    stop() { return false; }
+  };
+  createUiModule().init({ router, app: { conversationService } });
   return { root, router, listeners, input };
 }
 
@@ -87,7 +96,7 @@ test("sphere opens a normal chat and bottom tabs navigate", () => {
   cleanup();
 });
 
-test("roleplay setup asks for character, scenario, image and confirmation", () => {
+test("roleplay setup asks for character, scenario, image and confirmation", async () => {
   const { root, listeners, input } = setupUi();
   click(listeners, { action: "open-chat" });
   submit(listeners, input, "roleplay");
@@ -100,6 +109,7 @@ test("roleplay setup asks for character, scenario, image and confirmation", () =
   listeners.change({ target: { matches: () => true, files: [new Blob(["image"], { type: "image/png" })] } });
   assert.match(root.innerHTML, /Type OKAY below to continue/i);
   submit(listeners, input, "okay");
+  await new Promise(resolve => setImmediate(resolve));
   assert.match(root.innerHTML, /Catwoman/);
   assert.match(root.innerHTML, /Character active/);
   click(listeners, { action: "open-profile" });
