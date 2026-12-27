@@ -88,21 +88,28 @@ export function createUiModule() {
       return;
     }
 
-    if (conversationService && roleplayStep === "") {
+    if (conversationService && (roleplayStep === "" || roleplayStep === "active")) {
       conversationBusy = true;
       conversationError = "";
       const sendingConversationId = conversationService.activeConversationId;
       messages.push({ sender: "user", text: message });
       render();
       try {
-        const result = await conversationService.send(message, { onToken: (token) => {
+        const sendOperation = roleplayStep === "active" ? conversationService.sendRoleplay(message, { onToken: (token) => {
+          if (conversationService.activeConversationId !== sendingConversationId || screen !== "chat") return;
+          const last = messages[messages.length - 1];
+          if (!last || last.sender !== "assistant" || !last.streaming) messages.push({ sender: "assistant", text: "", streaming: true });
+          messages[messages.length - 1].text += token;
+          render();
+        } }) : conversationService.send(message, { onToken: (token) => {
           if (conversationService.activeConversationId !== sendingConversationId || screen !== "chat") return;
           const last = messages[messages.length - 1];
           if (!last || last.sender !== "assistant" || !last.streaming) messages.push({ sender: "assistant", text: "", streaming: true });
           messages[messages.length - 1].text += token;
           render();
         } });
-        if (conversationService.activeConversationId === sendingConversationId && screen === "chat") messages = result.conversation.messages.map(item => ({ sender: item.sender, text: item.text }));
+        const result = await sendOperation;
+        if (conversationService.activeConversationId === sendingConversationId && screen === "chat") messages = result.conversation.messages.filter(item => !(item.sender === "system" && item.internal)).map(item => ({ sender: item.sender, text: item.text }));
       } catch (error) {
         const record = await conversationService.getActive();
         if (conversationService.activeConversationId === sendingConversationId && screen === "chat") {
@@ -133,8 +140,13 @@ export function createUiModule() {
     if (roleplayStep === "confirm" && /^(okay|ok|activate|confirm|yes)$/i.test(message)) {
       roleplayStep = "active";
       activeTheme = characterName.toLowerCase().includes("catwoman") ? "catwoman" : "character";
-      addMessage("assistant", `${characterName} is ready. The roleplay profile preview is active for your scenario: ${scenario}`);
-      addMessage("system", "Visual, Behaviour and Lore CRF sections are placeholders until the Character Research and CRF modules are connected.");
+      try {
+        const record = await conversationService.createRoleplayConversation({ characterName, scenario });
+        messages = [{ sender: "assistant", text: `${characterName} is ready. Start the scene whenever you like.` }];
+      } catch (error) {
+        roleplayStep = "confirm";
+        addMessage("system", error.message || "Could not start roleplay.");
+      }
       render();
       return;
     }
