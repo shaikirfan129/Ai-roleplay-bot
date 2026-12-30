@@ -4,7 +4,7 @@
 
 **Repository:** https://github.com/shaikirfan129/Ai-roleplay-bot  
 **Live app:** https://shaikirfan129.github.io/Ai-roleplay-bot/  
-**Last checkpoint:** 2026-12-26
+**Last checkpoint:** 2026-12-30
 
 ## Instructions for the next chat
 
@@ -212,3 +212,18 @@ Open http://localhost:4173 for local browser testing.
 - PWA cache bumped to `roleforge-shell-v17`.
 - PR acceptance CI run #155 passed, including syntax and Chromium checks.
 - Post-merge CI and Pages deployment were started; confirm their completion before considering the release fully verified.
+
+
+## Module 06 final revalidation — 2026-12-30
+
+The live repository was rechecked before continuing development.
+
+- PR #14 is already closed and merged; no further merge action was needed.
+- Final feature head: `14199c5da428e36af301431bb84737368125486d`.
+- Squash merge commit: `1b8f90ee41afbeb666d0033702f722c9ebcf432f`.
+- GitHub Actions run #105 remains completed with conclusion **success**: https://github.com/shaikirfan129/Ai-roleplay-bot/actions/runs/51805952162.
+- The `core-checks` job completed successfully, including JavaScript syntax checks and the core test command. Chromium was installed for the browser acceptance suite. The recorded result is 67 tests passed, 0 failed.
+- This confirms the merged Module 06 acceptance run; it is not a new physical Android-device test.
+- Scope remains: OpenRouter is the only generation-ready provider. Custom OpenAI-compatible endpoints are configuration-only; custom credential activation and custom-provider generation remain future work.
+- No live completion or paid API request was used.
+
